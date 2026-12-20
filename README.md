@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hype Revenue OS
 
-## Getting Started
+Aplicação web do Hype Revenue OS: site institucional e área privada com Command Center, execução (prioridades, reunião semanal, issues, tarefas), metas, CRM, Performance, Portfolio, Automations e AI Agents.
 
-First, run the development server:
+Nesta fase o projeto roda **só no seu computador**. Não precisa de domínio, hospedagem nem serviço pago.
+
+## Rodar localmente
+
+Requisito: [Node.js](https://nodejs.org) 22 ou superior.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Opcional: `npm run setup` cria um `.env.local` para você ajustar a configuração. Sem ele, valem os padrões abaixo.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Modos de dados
 
-## Learn More
+| `DATA_SOURCE` | O que é | Segurança |
+| --- | --- | --- |
+| `demo` (padrão) | Dados fictícios de uma empresa de software. Alterações ficam só no seu computador | **Nenhuma.** Não há login real. Serve para ver e testar a experiência |
+| `supabase` | Supabase local com login por e-mail e senha e isolamento entre organizações no banco | Real (disponível a partir da Etapa 6) |
 
-To learn more about Next.js, take a look at the following resources:
+O modo `demo` se recusa a iniciar com `NODE_ENV=production`. Use sempre `npm run dev` para a demonstração.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`TERMINOLOGY` escolhe os rótulos da camada de execução: `neutral` (padrão) ou `eos`. O uso comercial dos termos EOS depende de licença da EOS Worldwide.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Comandos
 
-## Deploy on Vercel
+| Comando | Para quê |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run lint` | Lint, incluindo as fronteiras entre módulos |
+| `npm run typecheck` | Checagem de tipos |
+| `npm run test` | Testes unitários (Vitest) |
+| `npm run test:e2e` | Testes de navegador (Playwright) em desktop, tablet e celular. Na primeira vez: `npx playwright install chromium` |
+| `npm run check` | Lint, tipos, testes e build de uma vez |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Estrutura
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+├── app/            rotas (site público, entrada, área privada)
+├── core/           configuração, organização ativa, sessão, autorização, terminologia
+├── domains/        org, metrics, execution, crm, portfolio, performance
+├── capabilities/   automation, agents, integrations
+├── components/     ui (shadcn/ui) e componentes compartilhados
+├── demo/           dados demonstrativos
+└── lib/            utilitários
+```
+
+Cada pasta tem um README com as regras dela. Decisões de arquitetura: `docs/README.md`.
+
+## Etapas
+
+0. Base do projeto ✅
+1. Site institucional e navegação da área privada
+2. Dados demonstrativos e núcleo (organizações, permissões)
+3. MVP: reunião semanal, prioridades, metas e tarefas
+4. MVP: CRM essencial
+5. Prévias: Performance, Portfolio, Automations, AI Agents
+6. Supabase local com login real e RLS
