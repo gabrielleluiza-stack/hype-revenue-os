@@ -16,6 +16,12 @@ const KINDS = {
   priority: "11",
   milestone: "12",
   priority_update: "13",
+  metric: "14",
+  metric_version: "15",
+  metric_target: "16",
+  metric_value: "17",
+  scorecard: "18",
+  scorecard_item: "19",
 } as const;
 
 export type DemoIdKind = keyof typeof KINDS;

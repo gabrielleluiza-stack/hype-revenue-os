@@ -3,12 +3,13 @@ import { ROLE_TEMPLATES } from "@/core/authorization/matrix.generated";
 import { LITORAL, NUVEM, demoOrganizations } from "./fixtures/organizations";
 import { BIANCA, MARINA, OTHER_MEMBERS, PAULO, RAFAEL, demoProfiles } from "./fixtures/profiles";
 import { addExecution } from "./fixtures/execution";
+import { addMetrics } from "./fixtures/metrics";
 import { SEEDED_AT, demoId } from "./fixtures/ids";
 import { litoralDadosStructure, nuvemAgilStructure, type DemoUserKey, type StructureSpec } from "./fixtures/structure";
 import type { DemoDatabase, OrganizationMemberRow, RoleRow } from "./schema";
 
 /** Muda quando a forma dos dados semeados muda; um arquivo salvo de versão diferente é descartado. */
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
 
 export const USERS: Record<DemoUserKey, string> = {
   marina: MARINA.id,
@@ -182,6 +183,12 @@ export function buildSeed(now: Date = new Date()): DemoDatabase {
     priorities: [],
     priority_milestones: [],
     priority_updates: [],
+    metric_definitions: [],
+    metric_definition_versions: [],
+    metric_targets: [],
+    metric_values: [],
+    scorecards: [],
+    scorecard_items: [],
   };
 
   addStructure(db, NUVEM, nuvemAgilStructure, "nuvemagil.example");
@@ -221,6 +228,8 @@ export function buildSeed(now: Date = new Date()): DemoDatabase {
 
   addExecution(db, NUVEM, now);
   addExecution(db, LITORAL, now);
+  addMetrics(db, NUVEM, now);
+  addMetrics(db, LITORAL, now);
 
   return db;
 }

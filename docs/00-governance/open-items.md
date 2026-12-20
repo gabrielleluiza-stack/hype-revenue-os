@@ -11,6 +11,9 @@ As duas primeiras linhas abaixo destravam a E1; as demais podem ser resolvidas d
 | D-05 | Tamanho e perfil da equipe de desenvolvimento | Gabrielle | Datas da E1 em diante |
 | D-10 | Metas não funcionais: nº esperado de organizações e usuários no primeiro ano, disponibilidade, RPO/RTO | Gabrielle + engenharia | Plano do Supabase, particionamento |
 | L-18 | Prazos de retenção (auditoria, eventos, dados de ex-colaboradores) | Jurídico | Políticas de retenção da E4 |
+| MT-01 | Dono de linha do painel com escopo `own` não lança valor de sujeito equipe ou departamento: pela matriz, `own` compara só `person_id` e `entered_by`. Ser dono da linha deve bastar para lançar naquela linha? Hoje os dados de demonstração dão essas linhas a quem tem escopo de departamento | Gabrielle | Quem lança cada linha do painel semanal |
+| MT-02 | [Hipótese] em uso: o catálogo de métricas é lido por quem tem `metrics.value.read` ou `metrics.definition.manage` (a matriz não tem permissão de leitura de definições) | Gabrielle | Visibilidade do catálogo |
+| MT-03 | [Hipótese] em uso: `metric_definitions` ganhou `department_id` e `team_id`, que a matriz usa no escopo `department` de `metrics.definition.manage`, mas o dicionário da E2 não lista. Precisa entrar no dicionário antes das migrations | Gabrielle | Migration de `metric_definitions` |
 
 **Próximos artefatos, na ordem (atualizado em 20/12/2026):**
 

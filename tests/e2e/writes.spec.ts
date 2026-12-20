@@ -91,6 +91,106 @@ test.describe("Execução: escritas", () => {
   });
 });
 
+test.describe("Métricas e painel semanal: escritas", () => {
+  const PAINEL = "/app/nuvem-agil/execucao/painel";
+
+  test("HU-EXE-05: lança o valor da semana e corrige com motivo, sem perder o histórico", async ({
+    page,
+  }) => {
+    await enterAs(page, "Bianca");
+    await page.goto(PAINEL);
+    await page
+      .getByRole("link", {
+        name: /^Reuniões agendadas, Bianca Lemos, .*Lançar ou corrigir$/,
+      })
+      .last()
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Lançar valor" }),
+    ).toBeVisible();
+    await page.getByLabel("Valor").fill("12");
+    await page.getByRole("button", { name: "Lançar valor" }).click();
+    await expect(page.getByText("Valor lançado.")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Corrigir valor" }),
+    ).toBeVisible();
+
+    await page.getByLabel("Valor").fill("15");
+    await page.getByRole("button", { name: "Registrar correção" }).click();
+    await expect(
+      page.getByText("Uma correção exige motivo (RN-EXE-010)."),
+    ).toBeVisible();
+    await expect(page.getByLabel("Valor")).toHaveValue("15");
+
+    await page
+      .getByLabel("Motivo da correção")
+      .fill("Somei as reuniões remarcadas.");
+    await page.getByRole("button", { name: "Registrar correção" }).click();
+    await expect(page.getByText(/Correção registrada/)).toBeVisible();
+    await expect(page.getByText("Substituído")).toBeVisible();
+    await expect(
+      page.getByText("Motivo da correção: Somei as reuniões remarcadas."),
+    ).toBeVisible();
+  });
+
+  test("HU-EXE-03: a administração cria uma métrica de fórmula e define a meta", async ({
+    page,
+  }) => {
+    await enterAs(page, "Marina");
+    await page.goto("/app/nuvem-agil/metas/nova");
+    await page.getByLabel("Nome").fill("Reuniões por lead");
+    await page.getByLabel("Unidade").selectOption("percent");
+    await page.getByLabel("Fonte").selectOption("formula");
+    await page
+      .getByLabel("Métrica A")
+      .selectOption({ label: "Reuniões agendadas" });
+    await page.getByLabel("Métrica B").selectOption({ label: "Leads aceitos" });
+    await page.getByLabel("Multiplicar o resultado por").fill("100");
+    await page.getByRole("button", { name: "Criar métrica" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Reuniões por lead" }),
+    ).toBeVisible();
+    await expect(page.getByText(/Métrica criada/)).toBeVisible();
+    await expect(
+      page.getByText("Divisão: Reuniões agendadas ÷ Leads aceitos × 100"),
+    ).toBeVisible();
+
+    await page
+      .getByLabel("Para quem")
+      .selectOption({ label: "Equipe: Pré-vendas" });
+    await page.getByLabel("Meta por semana").fill("20");
+    await page.getByRole("button", { name: "Gravar meta" }).click();
+    await expect(page.getByText(/Meta gravada em \d+ semana/)).toBeVisible();
+  });
+
+  test("HU-EXE-04: o gestor adiciona uma linha ao painel da equipe; dono fora do escopo é recusado", async ({
+    page,
+  }) => {
+    await enterAs(page, "Rafael");
+    await page.goto(PAINEL);
+    await page.getByRole("link", { name: "Painel de Pré-vendas" }).click();
+    await expect(
+      page.getByRole("heading", { name: /Painel de Pré-vendas$/ }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Montar painel" }).click();
+    await page.getByLabel("Métrica").selectOption({ label: "Leads aceitos" });
+    await page
+      .getByLabel("Sujeito")
+      .selectOption({ label: "Pessoa: Bianca Lemos" });
+    await page
+      .getByLabel("Dono da linha")
+      .selectOption({ label: "Helena Vasconcelos" });
+    await page.getByRole("button", { name: "Adicionar linha" }).click();
+    await expect(page.getByText(/fora do seu escopo/)).toBeVisible();
+    await page
+      .getByLabel("Dono da linha")
+      .selectOption({ label: "Bianca Lemos" });
+    await page.getByRole("button", { name: "Adicionar linha" }).click();
+    await expect(page.getByText("Linha adicionada ao painel.")).toBeVisible();
+    await expect(page.getByText("5 de 25 linhas")).toBeVisible();
+  });
+});
+
 test.describe("Dados de demonstração", () => {
   test("reiniciar os dados volta ao estado inicial", async ({ page }) => {
     await enterAs(page, "Marina");
