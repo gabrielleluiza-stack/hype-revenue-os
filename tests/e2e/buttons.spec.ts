@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { MODULE_PATHS, PUBLIC_PAGES, enterAs } from "./helpers";
+import { MODULE_PATHS, PUBLIC_PAGES, SETTINGS_PATHS, enterAs } from "./helpers";
 
 /**
  * Regra do produto: nenhum botão sem comportamento.
@@ -32,5 +32,6 @@ test("botões das páginas públicas têm comportamento", async ({ page }) => {
 test("botões da área privada têm comportamento", async ({ page }) => {
   test.setTimeout(120_000);
   await enterAs(page, "Rafael");
-  for (const slug of MODULE_PATHS) await checkButtons(page, slug ? `/app/nuvem-agil/${slug}` : "/app/nuvem-agil");
+  for (const slug of [...MODULE_PATHS, ...SETTINGS_PATHS])
+    await checkButtons(page, slug ? `/app/nuvem-agil/${slug}` : "/app/nuvem-agil");
 });

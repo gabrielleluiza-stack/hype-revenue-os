@@ -1,28 +1,33 @@
+import type { OrganizationRow } from "../schema";
+import { SEEDED_AT, demoId } from "./ids";
+
 /**
  * Organizações fictícias do modo demonstração (D-12).
  * Duas organizações, para provar o isolamento: um perfil que não pertence à segunda não a enxerga.
  */
-export type DemoOrganization = {
-  id: string;
-  slug: string;
-  name: string;
-  segment: string;
-  headcount: number;
-};
+function organization(n: number, slug: string, name: string, segment: string): OrganizationRow {
+  return {
+    id: demoId("organization", n, 1),
+    name,
+    slug,
+    status: "active",
+    timezone: "America/Sao_Paulo",
+    locale: "pt-BR",
+    default_currency: "BRL",
+    week_starts_on: 1,
+    fiscal_year_start_month: 1,
+    is_platform_owner: false,
+    settings: { segment },
+    created_at: SEEDED_AT,
+    updated_at: SEEDED_AT,
+    archived_at: null,
+  };
+}
 
-export const demoOrganizations: DemoOrganization[] = [
-  {
-    id: "0b7a6f3e-1c1d-4b8e-9a51-2f6a1d0c0001",
-    slug: "nuvem-agil",
-    name: "Nuvem Ágil Software",
-    segment: "SaaS B2B de gestão de projetos",
-    headcount: 26,
-  },
-  {
-    id: "0b7a6f3e-1c1d-4b8e-9a51-2f6a1d0c0002",
-    slug: "litoral-dados",
-    name: "Litoral Dados",
-    segment: "SaaS B2B de análise de dados",
-    headcount: 9,
-  },
+export const NUVEM = 1;
+export const LITORAL = 2;
+
+export const demoOrganizations: OrganizationRow[] = [
+  organization(NUVEM, "nuvem-agil", "Nuvem Ágil Software", "SaaS B2B de gestão de projetos"),
+  organization(LITORAL, "litoral-dados", "Litoral Dados", "SaaS B2B de análise de dados"),
 ];

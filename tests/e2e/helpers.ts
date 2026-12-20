@@ -20,6 +20,9 @@ export async function expectNoHorizontalScroll(page: Page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
+/** Seções das Configurações que todo membro abre (registro de alterações é só da administração). */
+export const SETTINGS_PATHS = ["configuracoes/pessoas", "configuracoes/estrutura", "configuracoes/papeis", "configuracoes/dados-demo"];
+
 /** Entra no modo demonstração com o perfil pelo primeiro nome. */
 export async function enterAs(page: Page, firstName: string) {
   await page.goto("/entrar");

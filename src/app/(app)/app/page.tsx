@@ -5,18 +5,19 @@ import { ArrowRight, Building2 } from "lucide-react";
 
 import { getSessionUser } from "@/core/identity/session";
 import { listOrganizationsFor } from "@/core/tenant/organizations";
+import { readDemoDb } from "@/demo/store";
 
 export const metadata: Metadata = { title: "Organizações" };
 
 export default async function OrganizationPickerPage() {
   const user = await getSessionUser();
   if (!user) redirect("/entrar?next=/app");
-  const organizations = listOrganizationsFor(user);
+  const organizations = listOrganizationsFor(readDemoDb(), user.id);
 
   return (
     <main id="conteudo" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-5 py-12 sm:px-8">
       <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground">Olá, {user.name.split(" ")[0]}</p>
+        <p className="text-sm text-muted-foreground">Olá, {user.fullName.split(" ")[0]}</p>
         <h1 className="text-3xl font-bold">Escolha a organização</h1>
       </div>
       <ul className="flex flex-col gap-3">

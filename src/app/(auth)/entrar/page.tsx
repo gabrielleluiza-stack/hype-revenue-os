@@ -5,7 +5,7 @@ import { enterDemo } from "@/app/(auth)/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { config } from "@/core/config/env";
-import { demoProfiles } from "@/demo/fixtures/profiles";
+import { demoLoginCards } from "@/demo/fixtures/profiles";
 
 export const metadata: Metadata = { title: "Entrar" };
 
@@ -39,19 +39,19 @@ export default async function EntrarPage({ searchParams }: PageProps<"/entrar">)
         </div>
       </section>
       <ul className="grid gap-4 md:grid-cols-2">
-        {demoProfiles.map((p) => (
-          <li key={p.id} className="flex flex-col gap-3 rounded-2xl border p-6">
+        {demoLoginCards.map((p) => (
+          <li key={p.profile.id} className="flex flex-col gap-3 rounded-2xl border p-6">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl font-bold">{p.name}</h2>
+              <h2 className="text-xl font-bold">{p.profile.full_name}</h2>
               <Badge variant="outline">{p.roleLabel}</Badge>
             </div>
             <p className="text-sm font-semibold">{p.jobTitle}</p>
             <p className="flex-1 text-sm text-muted-foreground">{p.description}</p>
             <form action={enterDemo}>
-              <input type="hidden" name="profileId" value={p.id} />
+              <input type="hidden" name="profileId" value={p.profile.id} />
               <input type="hidden" name="next" value={nextPath} />
               <Button type="submit" className="w-full sm:w-auto">
-                Entrar como {p.name.split(" ")[0]}
+                Entrar como {p.profile.full_name.split(" ")[0]}
               </Button>
             </form>
           </li>
