@@ -26,6 +26,8 @@ Rótulos usados em todo o repositório:
 | D-10 | — | Metas não funcionais: volumes, disponibilidade, RPO e RTO | [Pendente] | Plano do Supabase, particionamento |
 | L-18 | — | Prazos de retenção (auditoria, eventos, ex-colaboradores) | [Pendente], jurídico | E4 |
 | PI-01 | — | Validação jurídica de PI (marcas EOS, termos de uso) antes do primeiro piloto pago | [Pendente], recomendada | Material comercial |
+| D-12 | 20/12/2026 | Modo demonstração local (`DATA_SOURCE=demo`): dados fictícios, sem banco e sem autenticação real, sempre sinalizado na tela e bloqueado com `NODE_ENV=production`. Ferramenta de desenvolvimento e apresentação, sem valor de segurança; o caminho de produção continua sendo ADR-002 a ADR-005 | [Aprovado] (plano técnico da aplicação local) | Etapas 0 a 5 do plano local |
+| D-13 | 20/12/2026 | Exceção à regra “especificação antes de código”: construir já as interfaces funcionais de todos os módulos (CRM, Performance, Carteiras, Automações, Agentes de IA), sobre o modo demonstração. Regras de negócio desses módulos sem spec aprovada são [Hipótese], ficam documentadas no PR e serão ajustadas quando a spec for aprovada. A nomenclatura do glossário (D-11) continua obrigatória | [Aprovado] pela Gabrielle no thread do plano técnico | Etapas 3 a 5 do plano local; CLAUDE.md §1 |
 
 ## Decisões de arquitetura
 
