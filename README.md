@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hype Revenue OS
 
-## Getting Started
+SaaS multiempresa da Hype Consultorias para transformar estratégia em execução.
 
-First, run the development server:
+Status em 20/12/2026: ADRs 001–008, Fundação e E2 aprovados. A base técnica do projeto (Etapa 0) está pronta; ainda não há código de domínio. Pendente: spike de 3 dias da ADR-003 (opção A ou B) e ADR-011, antes das migrations da Fundação.
+
+- Regras para o Claude Code e para quem desenvolve: [CLAUDE.md](CLAUDE.md)
+- Decisões: [docs/00-governance/decision-log.md](docs/00-governance/decision-log.md)
+- Pendências: [docs/00-governance/open-items.md](docs/00-governance/open-items.md)
+- Nomenclatura obrigatória: [docs/00-governance/glossary.md](docs/00-governance/glossary.md)
+
+Documentos de origem (Claude Docs): [Diagnóstico do PRD](https://claude.ai/artifact/8H7yNyiEsxFe2uQXRuMWLb) · [ADRs e dicionário da Fundação](https://claude.ai/artifact/2EHA4JtpqjxGs4MCKT4LA1) · [Matriz de permissões e spec da E2](https://claude.ai/artifact/TfKpzDNECihGXUYiWpawrR) · [Plano técnico da aplicação local](https://claude.ai/artifact/NxdGNxgy6UuavjpARZyXdG). O repositório é a fonte; mudanças nos docs entram por PR.
+
+## Rodar localmente
+
+Nesta fase o projeto roda só no seu computador: sem domínio, hospedagem ou serviço pago.
+
+Requisito: [Node.js](https://nodejs.org) 22 ou superior.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra http://localhost:3000. Opcional: `npm run setup` cria um `.env.local` para ajustar a configuração.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| `DATA_SOURCE` | O que é | Segurança |
+| --- | --- | --- |
+| `demo` (padrão) | Dados fictícios de uma empresa de software. Alterações ficam só no seu computador | **Nenhuma.** Não há login real. Serve para ver a experiência |
+| `supabase` | Supabase local com login por e-mail e senha e isolamento entre organizações no banco | Real (etapa do Supabase) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+O modo `demo` se recusa a iniciar com `NODE_ENV=production`. Use `npm run dev` para a demonstração.
 
-## Learn More
+## Comandos
 
-To learn more about Next.js, take a look at the following resources:
+| Comando | Para quê |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run lint` | Lint, incluindo as fronteiras entre módulos (ADR-001) |
+| `npm run lint:terms` | Falha se termos proibidos pelo glossário (D-11) aparecerem em `src/`, `supabase/`, `tests/` ou `public/` |
+| `npm run typecheck` | Checagem de tipos |
+| `npm run test` | Testes unitários (Vitest) |
+| `npm run test:e2e` | Testes de navegador (Playwright) em desktop, tablet e celular. Na primeira vez: `npx playwright install chromium` |
+| `npm run check` | Tudo acima, menos e2e, mais o build |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Estrutura
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+├── app/            rotas
+├── core/           configuração, organização ativa, sessão, autorização, auditoria, eventos
+├── domains/        um diretório por domínio, só com spec [Aprovado]
+├── capabilities/   automações, agentes, integrações
+├── components/     ui (shadcn/ui, tema Hype) e componentes compartilhados
+├── demo/           dados demonstrativos
+└── lib/            utilitários
+docs/               governança, produto, specs, arquitetura, dados, segurança, IA
+```
