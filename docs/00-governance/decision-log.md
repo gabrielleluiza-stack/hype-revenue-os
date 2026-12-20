@@ -31,6 +31,7 @@ Rótulos usados em todo o repositório:
 | D-14 | 20/12/2026 | Escopo `department` de quem vê: o departamento da própria pessoa (`org_people.department_id`) e os que ela chefia (`departments.head_person_id`), cada um com a subárvore. Era o item AZ-01 | [Aprovado] pela Gabrielle | Cálculo de `authz_scope_units` nas migrations da Fundação; `src/core/authorization/context.ts` |
 | D-15 | 20/12/2026 | A interface atribui um papel por membro. O modelo continua aceitando vários (`member_roles`). Era o item AZ-02 | [Aprovado] pela Gabrielle | Tela Configurações > Papéis e permissões |
 | D-16 | 20/12/2026 | As telas do modo demonstração valem como o protótipo navegável que a spec da E2 pede antes da implementação das telas 1, 3, 5 e 6 (seção 7). Cada tela nova é aprovada no PR que a traz | [Aprovado] pela Gabrielle | Spec E2, seção 7; PRs das etapas 3A a 3E |
+| D-17 | 20/12/2026 | Quem é dono de uma linha do painel semanal lança e corrige o valor dessa linha, mesmo com escopo `own` em `metrics.value.enter` e sujeito equipe ou departamento. A janela da RN-EXE-011 e o motivo da RN-EXE-010 continuam valendo. Era o item MT-01 | [Aprovado] pela Gabrielle | Política de RLS de `metric_values` (inserção também quando o usuário é `scorecard_items.owner_user_id` do mesmo métrica e sujeito); `src/domains/metrics/queries/scorecard.ts` |
 
 ## Decisões de arquitetura
 

@@ -66,7 +66,22 @@ export function visibleScorecards(db: Db, ctx: AuthzContext) {
     );
 }
 
-/** Pode lançar um valor desta métrica, sujeito e semana? (RN-EXE-011, escopo de metrics.value.enter) */
+/**
+ * O sujeito está ao alcance de metrics.value.enter? Pelo escopo da matriz ou, D-17, por ser dono da linha
+ * do painel: quem responde pela linha lança o valor dela, mesmo com escopo `own` e sujeito equipe.
+ */
+export function canEnterSubject(
+  db: Db,
+  ctx: AuthzContext,
+  s: Subject,
+  extraOwners: (string | null)[] = [],
+  lineOwnerUserId: string | null = null,
+): boolean {
+  if (authorizeSubject(db, ctx, "metrics.value.enter", s, extraOwners)) return true;
+  return lineOwnerUserId === ctx.userId && can(ctx, "metrics.value.enter");
+}
+
+/** Pode lançar um valor desta métrica, sujeito e semana? (RN-EXE-011, escopo de metrics.value.enter, D-17) */
 export function entryPermission(
   db: Db,
   ctx: AuthzContext,
@@ -75,17 +90,18 @@ export function entryPermission(
   period: OrgPeriodRow,
   currentWeekStart: string,
   extraOwners: (string | null)[] = [],
-): { allowed: boolean; backfill: boolean } {
+  lineOwnerUserId: string | null = null,
+): { allowed: boolean; backfill: boolean; inScope: boolean } {
+  const inScope = canEnterSubject(db, ctx, s, extraOwners, lineOwnerUserId);
   if (metric.source_type !== "manual" || metric.archived_at !== null)
-    return { allowed: false, backfill: false };
+    return { allowed: false, backfill: false, inScope };
   if (period.starts_on > currentWeekStart)
-    return { allowed: false, backfill: false };
-  if (!authorizeSubject(db, ctx, "metrics.value.enter", s, extraOwners))
-    return { allowed: false, backfill: false };
+    return { allowed: false, backfill: false, inScope };
+  if (!inScope) return { allowed: false, backfill: false, inScope };
   if (withinEntryWindow(period, currentWeekStart, BACKFILL_PERIODS))
-    return { allowed: true, backfill: false };
+    return { allowed: true, backfill: false, inScope };
   // Mais atrás, só com escopo org (e motivo, cobrado no comando).
-  return { allowed: authorize(ctx, "metrics.value.enter", {}), backfill: true };
+  return { allowed: authorize(ctx, "metrics.value.enter", {}), backfill: true, inScope };
 }
 
 /**
@@ -184,7 +200,7 @@ function toRow(
             : valueStatus(v?.value, t, metric.direction),
       corrected: Boolean(v?.supersedes_id),
       versionBreak,
-      canEnter: entryPermission(db, ctx, metric, s, p, currentWeekStart)
+      canEnter: entryPermission(db, ctx, metric, s, p, currentWeekStart, [], item.owner_user_id)
         .allowed,
     };
   });
@@ -248,9 +264,16 @@ export function cellDetail(
       definitionVersion: v.definition_version,
       createdAt: v.created_at,
     }));
-  const entry = entryPermission(db, ctx, metric, s, period, currentWeekStart, [
-    current?.entered_by ?? null,
-  ]);
+  const entry = entryPermission(
+    db,
+    ctx,
+    metric,
+    s,
+    period,
+    currentWeekStart,
+    [current?.entered_by ?? null],
+    item.owner_user_id,
+  );
   return {
     scorecard: { id: scorecard.id, name: scorecard.name },
     itemId: item.id,
