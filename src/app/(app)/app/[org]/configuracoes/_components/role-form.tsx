@@ -1,9 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
-
-import { IDLE, type ActionState } from "@/components/forms/action-state";
-import { FormMessage, SubmitButton } from "@/components/forms/form-parts";
+import type { ActionState } from "@/components/forms/action-state";
+import { FormMessage, SubmitButton, useActionForm } from "@/components/forms/form-parts";
 import { NativeSelect } from "@/components/ui/select";
 
 export function RoleForm({
@@ -19,10 +17,10 @@ export function RoleForm({
   currentRoleId: string;
   roles: { id: string; name: string }[];
 }) {
-  const [state, formAction] = useActionState(action, IDLE);
+  const [state, formAction, pending, onSubmit] = useActionForm(action);
   const id = `role-${userId}`;
   return (
-    <form action={formAction} className="flex flex-col gap-2">
+    <form action={formAction} onSubmit={onSubmit} className="flex flex-col gap-2">
       <input type="hidden" name="user_id" value={userId} />
       <div className="flex gap-2">
         <label htmlFor={id} className="sr-only">
@@ -35,7 +33,7 @@ export function RoleForm({
             </option>
           ))}
         </NativeSelect>
-        <SubmitButton variant="outline">Salvar</SubmitButton>
+        <SubmitButton pending={pending} variant="outline">Salvar</SubmitButton>
       </div>
       <FormMessage state={state} />
     </form>

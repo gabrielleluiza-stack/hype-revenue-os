@@ -173,6 +173,88 @@ export type OutboxEventRow = {
   dispatched_at: string | null;
 };
 
+
+/* ---------- E2 Execução (docs/04-data/data-dictionary-e2.md) ---------- */
+
+export type OrgPeriodRow = {
+  id: string;
+  organization_id: string;
+  period_type: "week" | "month" | "quarter" | "fiscal_year";
+  starts_on: string;
+  ends_on: string;
+  label: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CycleStatus = "planned" | "active" | "closed";
+
+export type ExecutionCycleRow = {
+  id: string;
+  organization_id: string;
+  name: string;
+  starts_on: string;
+  ends_on: string;
+  status: CycleStatus;
+  closed_at: string | null;
+  closed_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PriorityStatus = "on_track" | "off_track" | "done" | "not_done" | "canceled";
+export type PriorityLevel = "company" | "department" | "team" | "individual";
+
+export type PriorityRow = {
+  id: string;
+  organization_id: string;
+  cycle_id: string;
+  title: string;
+  description: string | null;
+  success_criteria: string;
+  owner_user_id: string;
+  level: PriorityLevel;
+  department_id: string | null;
+  team_id: string | null;
+  goal_id: string | null;
+  status: PriorityStatus;
+  due_on: string;
+  last_update_at: string | null;
+  closed_at: string | null;
+  closed_by: string | null;
+  close_note: string | null;
+  /** RN-EXE-026. */
+  copied_from_id: string | null;
+  /** Usada pelo escopo `own` da matriz (scope_columns de execution.priority.*). */
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PriorityMilestoneRow = {
+  id: string;
+  organization_id: string;
+  priority_id: string;
+  title: string;
+  due_on: string;
+  done_at: string | null;
+  done_by: string | null;
+  position: number;
+  created_at: string;
+  updated_at: string;
+};
+
+/** Imutável. */
+export type PriorityUpdateRow = {
+  id: string;
+  organization_id: string;
+  priority_id: string;
+  author_user_id: string;
+  status: PriorityStatus;
+  note: string | null;
+  created_at: string;
+};
+
 export type DemoDatabase = {
   organizations: OrganizationRow[];
   profiles: ProfileRow[];
@@ -187,4 +269,9 @@ export type DemoDatabase = {
   member_roles: MemberRoleRow[];
   audit_log: AuditLogRow[];
   outbox_events: OutboxEventRow[];
+  org_periods: OrgPeriodRow[];
+  execution_cycles: ExecutionCycleRow[];
+  priorities: PriorityRow[];
+  priority_milestones: PriorityMilestoneRow[];
+  priority_updates: PriorityUpdateRow[];
 };

@@ -1,9 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
-
-import { IDLE, type ActionState } from "@/components/forms/action-state";
-import { Field, FormMessage, SubmitButton, invalid } from "@/components/forms/form-parts";
+import type { ActionState } from "@/components/forms/action-state";
+import { Field, FormMessage, SubmitButton, invalid, useActionForm } from "@/components/forms/form-parts";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
 
@@ -32,7 +30,7 @@ export function PersonForm({
   values: PersonFormValues;
   submitLabel: string;
 }) {
-  const [state, formAction] = useActionState(action, IDLE);
+  const [state, formAction, pending, onSubmit] = useActionForm(action);
   const editing = Boolean(values.person_id);
   const err = (name: string) => state.fieldErrors?.[name];
 
@@ -52,7 +50,7 @@ export function PersonForm({
   );
 
   return (
-    <form action={formAction} noValidate className="grid gap-5 rounded-2xl border p-6 sm:grid-cols-2">
+    <form action={formAction} onSubmit={onSubmit} noValidate className="grid gap-5 rounded-2xl border p-6 sm:grid-cols-2">
       {editing && <input type="hidden" name="person_id" value={values.person_id} />}
       <Field id="full_name" label="Nome completo" error={err("full_name")}>
         <Input id="full_name" name="full_name" defaultValue={values.full_name} required autoComplete="off" {...invalid(state, "full_name", "full_name")} />
@@ -82,7 +80,7 @@ export function PersonForm({
       )}
       <div className="flex flex-col gap-3 sm:col-span-2">
         <FormMessage state={state} />
-        <SubmitButton className="w-full sm:w-auto sm:self-start">{submitLabel}</SubmitButton>
+        <SubmitButton pending={pending} className="w-full sm:w-auto sm:self-start">{submitLabel}</SubmitButton>
       </div>
     </form>
   );

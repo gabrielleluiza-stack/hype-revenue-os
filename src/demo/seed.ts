@@ -1,15 +1,21 @@
 import { ROLE_TEMPLATES } from "@/core/authorization/matrix.generated";
 
 import { LITORAL, NUVEM, demoOrganizations } from "./fixtures/organizations";
-import { BIANCA, MARINA, PAULO, RAFAEL, demoProfiles } from "./fixtures/profiles";
+import { BIANCA, MARINA, OTHER_MEMBERS, PAULO, RAFAEL, demoProfiles } from "./fixtures/profiles";
+import { addExecution } from "./fixtures/execution";
 import { SEEDED_AT, demoId } from "./fixtures/ids";
-import { litoralDadosStructure, nuvemAgilStructure, type StructureSpec } from "./fixtures/structure";
+import { litoralDadosStructure, nuvemAgilStructure, type DemoUserKey, type StructureSpec } from "./fixtures/structure";
 import type { DemoDatabase, OrganizationMemberRow, RoleRow } from "./schema";
 
 /** Muda quando a forma dos dados semeados muda; um arquivo salvo de versão diferente é descartado. */
-export const SEED_VERSION = 1;
+export const SEED_VERSION = 2;
 
-const USERS = { marina: MARINA.id, rafael: RAFAEL.id, bianca: BIANCA.id } as const;
+export const USERS: Record<DemoUserKey, string> = {
+  marina: MARINA.id,
+  rafael: RAFAEL.id,
+  bianca: BIANCA.id,
+  ...(Object.fromEntries(Object.entries(OTHER_MEMBERS).map(([k, p]) => [k, p.id])) as Record<keyof typeof OTHER_MEMBERS, string>),
+};
 
 export const ROLE_NAMES: Record<keyof typeof ROLE_TEMPLATES, { name: string; description: string }> = {
   org_admin: { name: "Administração", description: "Administra a organização, pessoas, papéis e vê tudo." },
@@ -152,8 +158,11 @@ function grant(db: DemoDatabase, orgId: string, userId: string, roleKey: keyof t
   });
 }
 
-/** Monta o banco de demonstração do zero. Determinístico: mesma entrada, mesmos ids. */
-export function buildSeed(): DemoDatabase {
+/**
+ * Monta o banco de demonstração do zero. Determinístico para o mesmo dia: os ciclos e
+ * prioridades acompanham a data de hoje, para a demonstração nunca ficar "no passado".
+ */
+export function buildSeed(now: Date = new Date()): DemoDatabase {
   const db: DemoDatabase = {
     organizations: structuredClone(demoOrganizations),
     profiles: structuredClone(demoProfiles),
@@ -168,6 +177,11 @@ export function buildSeed(): DemoDatabase {
     member_roles: [],
     audit_log: [],
     outbox_events: [],
+    org_periods: [],
+    execution_cycles: [],
+    priorities: [],
+    priority_milestones: [],
+    priority_updates: [],
   };
 
   addStructure(db, NUVEM, nuvemAgilStructure, "nuvemagil.example");
@@ -188,6 +202,25 @@ export function buildSeed(): DemoDatabase {
   grant(db, nuvem, BIANCA.id, "member");
   grant(db, nuvem, PAULO.id, "external_consultant");
   grant(db, litoral, MARINA.id, "org_admin");
+
+  // Outras pessoas com acesso, para dar responsáveis variados às prioridades e tarefas.
+  const others: [string, DemoUserKey, keyof typeof ROLE_TEMPLATES][] = [
+    [nuvem, "helena", "manager"],
+    [nuvem, "andre", "manager"],
+    [nuvem, "carolina", "manager"],
+    [nuvem, "fernando", "manager"],
+    [nuvem, "larissa", "member"],
+    [nuvem, "thiago", "member"],
+    [litoral, "roberta", "manager"],
+    [litoral, "henrique", "manager"],
+  ];
+  for (const [org, key, role] of others) {
+    db.organization_members.push(member(org, USERS[key]));
+    grant(db, org, USERS[key], role);
+  }
+
+  addExecution(db, NUVEM, now);
+  addExecution(db, LITORAL, now);
 
   return db;
 }

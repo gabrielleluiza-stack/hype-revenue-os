@@ -3,7 +3,7 @@ import { findModule } from "@/components/layout/modules";
 import { can } from "@/core/authorization";
 import { requireOrgContext } from "@/core/tenant/context";
 
-import { SettingsTabs } from "./_components/settings-tabs";
+import { SectionTabs } from "@/components/layout/section-tabs";
 
 export default async function ConfiguracoesLayout({ children, params }: LayoutProps<"/app/[org]/configuracoes">) {
   const { org } = await params;
@@ -20,7 +20,7 @@ export default async function ConfiguracoesLayout({ children, params }: LayoutPr
   return (
     <div className="flex flex-col gap-6">
       <ModuleHeader module={findModule("configuracoes")} />
-      <SettingsTabs base={`/app/${org}/configuracoes`} tabs={tabs} />
+      <SectionTabs base={`/app/${org}/configuracoes`} tabs={tabs} />
       {children}
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { startTransition, useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-import type { ActionState } from "./action-state";
+import { IDLE, type ActionState } from "./action-state";
 
 export function Field({
   id,
@@ -44,8 +45,19 @@ export function invalid(state: ActionState, name: string, id: string) {
   return error ? { "aria-invalid": true as const, "aria-describedby": `${id}-erro` } : {};
 }
 
-export function SubmitButton({ children, className, variant }: { children: React.ReactNode; className?: string; variant?: "default" | "outline" | "destructive" | "accent" }) {
-  const { pending } = useFormStatus();
+export function SubmitButton({
+  children,
+  className,
+  variant,
+  pending: pendingProp = false,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  variant?: "default" | "outline" | "destructive" | "accent";
+  /** Envio em andamento vindo de useActionForm (useFormStatus não o enxerga). */
+  pending?: boolean;
+}) {
+  const pending = useFormStatus().pending || pendingProp;
   return (
     <Button type="submit" disabled={pending} className={className} variant={variant}>
       {pending && <LoaderCircle className="animate-spin" aria-hidden />}
@@ -69,4 +81,18 @@ export function FormMessage({ state }: { state: ActionState }) {
       {state.message}
     </p>
   );
+}
+
+/**
+ * useActionState sem o reset automático do React 19: num erro de validação, o que a pessoa
+ * digitou continua no formulário. Sem JavaScript, o `action` do formulário segue funcionando.
+ */
+export function useActionForm(action: (state: ActionState, formData: FormData) => Promise<ActionState>) {
+  const [state, formAction, pending] = useActionState(action, IDLE);
+  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
+    startTransition(() => formAction(data));
+  };
+  return [state, formAction, pending, onSubmit] as const;
 }

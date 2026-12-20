@@ -11,6 +11,11 @@ const KINDS = {
   person: "06",
   team_membership: "07",
   role: "08",
+  period: "09",
+  cycle: "10",
+  priority: "11",
+  milestone: "12",
+  priority_update: "13",
 } as const;
 
 export type DemoIdKind = keyof typeof KINDS;

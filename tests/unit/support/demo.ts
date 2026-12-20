@@ -1,12 +1,12 @@
 import { buildAuthzContext, type Assurance } from "@/core/authorization";
 import { LITORAL, NUVEM } from "@/demo/fixtures/organizations";
-import { BIANCA, MARINA, PAULO, RAFAEL } from "@/demo/fixtures/profiles";
+import { BIANCA, MARINA, OTHER_MEMBERS, PAULO, RAFAEL } from "@/demo/fixtures/profiles";
 import { demoId } from "@/demo/fixtures/ids";
 import { buildSeed } from "@/demo/seed";
 import type { DemoDatabase } from "@/demo/schema";
 
 export const ORG = { nuvem: demoId("organization", NUVEM, 1), litoral: demoId("organization", LITORAL, 1) };
-export const USER = { marina: MARINA.id, rafael: RAFAEL.id, bianca: BIANCA.id, paulo: PAULO.id };
+export const USER = { marina: MARINA.id, rafael: RAFAEL.id, bianca: BIANCA.id, paulo: PAULO.id, roberta: OTHER_MEMBERS.roberta.id };
 
 export const NOW = new Date("2026-12-20T12:00:00.000Z");
 
@@ -22,4 +22,4 @@ export function person(db: DemoDatabase, fullName: string, org: keyof typeof ORG
   return p;
 }
 
-export const freshDb = () => buildSeed();
+export const freshDb = () => buildSeed(NOW);
