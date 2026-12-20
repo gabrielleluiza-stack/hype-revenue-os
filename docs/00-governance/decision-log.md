@@ -28,6 +28,8 @@ Rótulos usados em todo o repositório:
 | PI-01 | — | Validação jurídica de PI (marcas EOS, termos de uso) antes do primeiro piloto pago | [Pendente], recomendada | Material comercial |
 | D-12 | 20/12/2026 | Modo demonstração local (`DATA_SOURCE=demo`): dados fictícios, sem banco e sem autenticação real, sempre sinalizado na tela e bloqueado com `NODE_ENV=production`. Ferramenta de desenvolvimento e apresentação, sem valor de segurança; o caminho de produção continua sendo ADR-002 a ADR-005 | [Aprovado] (plano técnico da aplicação local) | Etapas 0 a 5 do plano local |
 | D-13 | 20/12/2026 | Exceção à regra “especificação antes de código”: construir já as interfaces funcionais de todos os módulos (CRM, Performance, Carteiras, Automações, Agentes de IA), sobre o modo demonstração. Regras de negócio desses módulos sem spec aprovada são [Hipótese], ficam documentadas no PR e serão ajustadas quando a spec for aprovada. A nomenclatura do glossário (D-11) continua obrigatória | [Aprovado] pela Gabrielle no thread do plano técnico | Etapas 3 a 5 do plano local; CLAUDE.md §1 |
+| D-14 | 20/12/2026 | Escopo `department` de quem vê: o departamento da própria pessoa (`org_people.department_id`) e os que ela chefia (`departments.head_person_id`), cada um com a subárvore. Era o item AZ-01 | [Aprovado] pela Gabrielle | Cálculo de `authz_scope_units` nas migrations da Fundação; `src/core/authorization/context.ts` |
+| D-15 | 20/12/2026 | A interface atribui um papel por membro. O modelo continua aceitando vários (`member_roles`). Era o item AZ-02 | [Aprovado] pela Gabrielle | Tela Configurações > Papéis e permissões |
 
 ## Decisões de arquitetura
 

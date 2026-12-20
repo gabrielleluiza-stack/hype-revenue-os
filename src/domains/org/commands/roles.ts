@@ -11,7 +11,7 @@ export const assignRoleSchema = z.object({ user_id: z.uuid(), role_id: z.uuid("E
 const SCOPE_RANK: Record<Scope, number> = { own: 0, team: 1, reports: 1, department: 2, org: 3 };
 
 /**
- * Troca o papel de um membro (um papel por membro nesta versão da tela).
+ * Troca o papel de um membro (um papel por membro na interface, D-15).
  * Regras do dicionário (Grupo A e C):
  * - sempre resta ao menos um membro ativo com org_admin;
  * - ninguém concede a si mesmo um papel com permissões que não possui;
