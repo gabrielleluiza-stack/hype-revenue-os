@@ -1,5 +1,8 @@
 import type { EmploymentStatus, SalesFunction, Seniority } from "../schema";
 
+export type DemoUserKey =
+  | "marina" | "rafael" | "bianca" | "helena" | "andre" | "carolina" | "fernando" | "larissa" | "thiago" | "roberta" | "henrique";
+
 /**
  * Estrutura fictícia de cada organização, escrita por chaves legíveis.
  * seed.ts transforma as chaves em ids e monta as linhas das tabelas.
@@ -16,7 +19,7 @@ export type StructureSpec = {
     manager?: string;
     teams?: string[];
     /** Perfil de login vinculado (pessoa ≠ usuário, ADR-006). */
-    user?: "marina" | "rafael" | "bianca";
+    user?: DemoUserKey;
     status?: EmploymentStatus;
     started_on: string;
     ended_on?: string;
@@ -62,17 +65,17 @@ export const nuvemAgilStructure: StructureSpec = {
     { key: "marina", name: "Marina Couto", job: "ceo", department: "dir", user: "marina", started_on: "2019-03-01" },
     { key: "rafael", name: "Rafael Tavares", job: "head-vendas", department: "com", manager: "marina", user: "rafael", started_on: "2021-02-15" },
     { key: "bianca", name: "Bianca Lemos", job: "sdr", department: "com", manager: "larissa", teams: ["prevendas"], user: "bianca", started_on: "2025-04-07" },
-    { key: "larissa", name: "Larissa Prado", job: "bdr", department: "com", manager: "rafael", teams: ["prevendas"], started_on: "2023-01-09" },
+    { key: "larissa", name: "Larissa Prado", job: "bdr", department: "com", manager: "rafael", teams: ["prevendas"], user: "larissa", started_on: "2023-01-09" },
     { key: "diego", name: "Diego Martins", job: "sdr", department: "com", manager: "larissa", teams: ["prevendas"], started_on: "2025-08-04" },
     { key: "ricardo", name: "Ricardo Monteiro", job: "sdr", department: "com", manager: "larissa", teams: ["prevendas"], started_on: "2026-02-02" },
-    { key: "thiago", name: "Thiago Ferraz", job: "closer", department: "com", manager: "rafael", teams: ["fechamento"], started_on: "2022-06-13" },
+    { key: "thiago", name: "Thiago Ferraz", job: "closer", department: "com", manager: "rafael", teams: ["fechamento"], user: "thiago", started_on: "2022-06-13" },
     { key: "camila", name: "Camila Duarte", job: "closer", department: "com", manager: "rafael", teams: ["fechamento"], started_on: "2023-09-18" },
     { key: "gustavo", name: "Gustavo Neri", job: "am", department: "com", manager: "rafael", teams: ["fechamento", "contas"], started_on: "2024-03-11" },
-    { key: "helena", name: "Helena Vasconcelos", job: "head-cs", department: "cs", manager: "marina", started_on: "2020-11-03" },
+    { key: "helena", name: "Helena Vasconcelos", job: "head-cs", department: "cs", manager: "marina", user: "helena", started_on: "2020-11-03" },
     { key: "julia", name: "Júlia Barros", job: "cs", department: "cs", manager: "helena", teams: ["contas"], started_on: "2022-01-17" },
     { key: "otavio", name: "Otávio Reis", job: "cs", department: "cs", manager: "helena", teams: ["contas"], started_on: "2024-07-01" },
     { key: "patricia", name: "Patrícia Gomes", job: "cs", department: "cs", manager: "helena", teams: ["contas"], status: "on_leave", started_on: "2023-05-22" },
-    { key: "andre", name: "André Siqueira", job: "head-prod", department: "prod", manager: "marina", started_on: "2019-06-10" },
+    { key: "andre", name: "André Siqueira", job: "head-prod", department: "prod", manager: "marina", user: "andre", started_on: "2019-06-10" },
     { key: "renata", name: "Renata Lopes", job: "pm", department: "prod", manager: "andre", teams: ["plataforma"], started_on: "2021-10-04" },
     { key: "felipe", name: "Felipe Cardoso", job: "dev-sr", department: "prod", manager: "renata", teams: ["plataforma"], started_on: "2020-02-03" },
     { key: "lucas", name: "Lucas Amaral", job: "dev", department: "prod", manager: "renata", teams: ["plataforma"], started_on: "2023-03-06" },
@@ -80,10 +83,10 @@ export const nuvemAgilStructure: StructureSpec = {
     { key: "sofia", name: "Sofia Mendes", job: "dev-sr", department: "prod", manager: "andre", teams: ["integracoes"], started_on: "2021-05-17" },
     { key: "vinicius", name: "Vinícius Paiva", job: "dev", department: "prod", manager: "sofia", teams: ["integracoes"], started_on: "2022-08-08" },
     { key: "natalia", name: "Natália Freitas", job: "dev", department: "prod", manager: "sofia", teams: ["integracoes"], started_on: "2025-01-13" },
-    { key: "carolina", name: "Carolina Nunes", job: "mkt-lead", department: "mkt", manager: "marina", teams: ["demanda"], started_on: "2021-07-12" },
+    { key: "carolina", name: "Carolina Nunes", job: "mkt-lead", department: "mkt", manager: "marina", teams: ["demanda"], user: "carolina", started_on: "2021-07-12" },
     { key: "bruno", name: "Bruno Teixeira", job: "mkt", department: "mkt", manager: "carolina", teams: ["demanda"], started_on: "2023-11-06" },
     { key: "isabela", name: "Isabela Campos", job: "mkt", department: "mkt", manager: "carolina", teams: ["demanda"], started_on: "2025-02-17" },
-    { key: "fernando", name: "Fernando Aguiar", job: "cfo", department: "fin", manager: "marina", started_on: "2020-04-01" },
+    { key: "fernando", name: "Fernando Aguiar", job: "cfo", department: "fin", manager: "marina", user: "fernando", started_on: "2020-04-01" },
     { key: "aline", name: "Aline Moura", job: "fin", department: "fin", manager: "fernando", started_on: "2022-10-10" },
     { key: "mateus", name: "Mateus Lima", job: "sdr", department: "com", manager: "larissa", status: "terminated", started_on: "2024-02-05", ended_on: "2025-10-31" },
   ],
@@ -113,10 +116,10 @@ export const litoralDadosStructure: StructureSpec = {
   ],
   people: [
     { key: "marina", name: "Marina Couto", job: "ceo", department: "dir", user: "marina", started_on: "2023-08-01" },
-    { key: "roberta", name: "Roberta Alves", job: "head-com", department: "com", manager: "marina", teams: ["vendas"], started_on: "2023-09-04" },
+    { key: "roberta", name: "Roberta Alves", job: "head-com", department: "com", manager: "marina", teams: ["vendas"], user: "roberta", started_on: "2023-09-04" },
     { key: "caio", name: "Caio Ventura", job: "sdr", department: "com", manager: "roberta", teams: ["vendas"], started_on: "2025-03-10" },
     { key: "priscila", name: "Priscila Moraes", job: "closer", department: "com", manager: "roberta", teams: ["vendas"], started_on: "2024-01-15" },
-    { key: "henrique", name: "Henrique Batista", job: "head-prod", department: "prod", manager: "marina", teams: ["produto"], started_on: "2023-08-01" },
+    { key: "henrique", name: "Henrique Batista", job: "head-prod", department: "prod", manager: "marina", teams: ["produto"], user: "henrique", started_on: "2023-08-01" },
     { key: "yasmin", name: "Yasmin Rezende", job: "dev", department: "prod", manager: "henrique", teams: ["produto"], started_on: "2024-05-06" },
     { key: "daniel", name: "Daniel Coelho", job: "dev", department: "prod", manager: "henrique", teams: ["produto"], started_on: "2025-06-02" },
     { key: "livia", name: "Lívia Matos", job: "cs", department: "ops", manager: "samuel", teams: ["atendimento"], started_on: "2024-10-07" },

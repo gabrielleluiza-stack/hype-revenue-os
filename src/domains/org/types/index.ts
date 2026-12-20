@@ -84,7 +84,4 @@ export type MemberView = {
   isMe: boolean;
 };
 
-/** Resultado de um comando, pronto para a tela. */
-export type CommandResult<T = { id: string }> =
-  | ({ ok: true } & T)
-  | { ok: false; error: string; fieldErrors?: Record<string, string> };
+export type { CommandResult } from "@/core/commands";

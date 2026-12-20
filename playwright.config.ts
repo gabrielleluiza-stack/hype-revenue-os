@@ -16,9 +16,12 @@ export default defineConfig({
       : undefined,
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "tablet", use: { ...devices["Desktop Chrome"], viewport: { width: 820, height: 1180 } } },
-    { name: "celular", use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    // Leitura nos três tamanhos de tela; os testes que escrevem ficam de fora para não interferir.
+    { name: "desktop", testIgnore: /writes\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
+    { name: "tablet", testIgnore: /writes\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 820, height: 1180 } } },
+    { name: "celular", testIgnore: /writes\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    // Escritas: uma vez, em sequência, depois de toda a leitura.
+    { name: "escritas", testMatch: /writes\.spec\.ts/, fullyParallel: false, dependencies: ["desktop", "tablet", "celular"], use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: {
     // Dados de demonstração próprios dos testes, apagados a cada início: não mexe nos dados de quem usa o app.

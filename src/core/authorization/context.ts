@@ -10,7 +10,7 @@ export type FoundationSnapshot = Pick<
 >;
 
 /** Membro ativo e dentro da validade (consultor externo expira; ADR-005). */
-export function activeMembership(db: FoundationSnapshot, organizationId: string, userId: string, now = new Date()) {
+export function activeMembership(db: Pick<FoundationSnapshot, "organization_members">, organizationId: string, userId: string, now = new Date()) {
   const m = db.organization_members.find((x) => x.organization_id === organizationId && x.user_id === userId);
   if (!m || m.status !== "active") return null;
   if (m.expires_at && new Date(m.expires_at) <= now) return null;

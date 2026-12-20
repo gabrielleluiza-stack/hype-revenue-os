@@ -31,6 +31,21 @@ export const RAFAEL = profile(2, "Rafael Tavares", "rafael.tavares@nuvemagil.exa
 export const BIANCA = profile(3, "Bianca Lemos", "bianca.lemos@nuvemagil.example");
 export const PAULO = profile(4, "Paulo Antunes", "paulo.antunes@consultoria.example");
 
+/**
+ * Outras pessoas que acessam o sistema (membros), sem cartão de entrada na demonstração.
+ * Existem para que prioridades, tarefas e reuniões tenham responsáveis variados.
+ */
+export const OTHER_MEMBERS = {
+  helena: profile(5, "Helena Vasconcelos", "helena.vasconcelos@nuvemagil.example"),
+  andre: profile(6, "André Siqueira", "andre.siqueira@nuvemagil.example"),
+  carolina: profile(7, "Carolina Nunes", "carolina.nunes@nuvemagil.example"),
+  fernando: profile(8, "Fernando Aguiar", "fernando.aguiar@nuvemagil.example"),
+  larissa: profile(9, "Larissa Prado", "larissa.prado@nuvemagil.example"),
+  thiago: profile(10, "Thiago Ferraz", "thiago.ferraz@nuvemagil.example"),
+  roberta: profile(11, "Roberta Alves", "roberta.alves@litoraldados.example"),
+  henrique: profile(12, "Henrique Batista", "henrique.batista@litoraldados.example"),
+};
+
 export const demoLoginCards: DemoLoginCard[] = [
   {
     profile: MARINA,
@@ -58,4 +73,4 @@ export const demoLoginCards: DemoLoginCard[] = [
   },
 ];
 
-export const demoProfiles: ProfileRow[] = demoLoginCards.map((c) => c.profile);
+export const demoProfiles: ProfileRow[] = [...demoLoginCards.map((c) => c.profile), ...Object.values(OTHER_MEMBERS)];
