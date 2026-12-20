@@ -5,5 +5,5 @@ if (existsSync(".env.local")) {
   console.log(".env.local já existe. Nada a fazer.");
 } else {
   copyFileSync(".env.example", ".env.local");
-  console.log(".env.local criado com DATA_SOURCE=demo e TERMINOLOGY=neutral.");
+  console.log(".env.local criado com DATA_SOURCE=demo.");
 }

@@ -6,19 +6,16 @@ import { z } from "zod";
  * DATA_SOURCE
  *   demo      dados fictícios, sem banco e SEM autenticação real. Só para uso local.
  *   supabase  Supabase local com Auth e RLS (entra na Etapa 6).
- * TERMINOLOGY
- *   neutral   rótulos genéricos (padrão enquanto a licença EOS não for confirmada).
- *   eos       rótulos da metodologia EOS.
+ *
+ * Não existe perfil de terminologia: os rótulos seguem docs/00-governance/glossary.md (D-11).
  */
 const schema = z.object({
   DATA_SOURCE: z.enum(["demo", "supabase"]).default("demo"),
-  TERMINOLOGY: z.enum(["neutral", "eos"]).default("neutral"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
 export type AppConfig = {
   dataSource: "demo" | "supabase";
-  terminology: "neutral" | "eos";
   nodeEnv: "development" | "test" | "production";
 };
 
@@ -30,7 +27,6 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
   }
   return {
     dataSource: parsed.data.DATA_SOURCE,
-    terminology: parsed.data.TERMINOLOGY,
     nodeEnv: parsed.data.NODE_ENV,
   };
 }
@@ -50,6 +46,5 @@ export function assertSafeToStart(config: AppConfig): void {
 
 export const config: AppConfig = parseConfig({
   DATA_SOURCE: process.env.DATA_SOURCE,
-  TERMINOLOGY: process.env.TERMINOLOGY,
   NODE_ENV: process.env.NODE_ENV,
 });

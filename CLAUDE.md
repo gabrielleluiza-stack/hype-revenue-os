@@ -1,35 +1,89 @@
-# Hype Revenue OS — instruções para o Claude Code
+# CLAUDE.md — Hype Revenue OS
 
-@AGENTS.md
+Hype Revenue OS é o SaaS multiempresa da Hype Consultorias ("Turn strategy into execution"): estratégia, metas, prioridades trimestrais, reuniões, tarefas, CRM e pessoas no mesmo sistema. Comprador do MVP: empresas de software com time pequeno (D-03).
 
-## O que é
+Este arquivo vale para toda sessão do Claude Code neste repositório. Em conflito, a ordem de precedência é: instrução explícita da Gabrielle na sessão > `docs/00-governance/decision-log.md` > ADRs > especificação do domínio > dicionário de dados > PRD original.
 
-SaaS multi-tenant que liga estratégia, métricas, reunião semanal e CRM. Nesta fase roda só localmente.
-Comprador: empresas de software com time pequeno (D-03). CRM é próprio (D-01); HubSpot só no futuro (D-02).
+## 1. Regra zero: especificação antes de código
 
-## Onde estão as decisões
+- Não escreva código de um domínio sem especificação **[Aprovado]** em `docs/02-domains/<domínio>/spec.md` e dicionário em `docs/04-data/`. Hoje só estão aprovados: **Fundação** (dicionário) e **E2 Execução** (spec + dicionário).
+- Se a especificação não responde algo, pare e pergunte. Não improvise regra de negócio, coluna, estado ou permissão. Registre a dúvida como `[Pendente]` em `docs/00-governance/open-items.md`.
+- Não altere decisão aprovada sem apresentar justificativa e impacto, e sem nova entrada no `decision-log.md`.
+- Não invente funcionalidade de ferramentas, APIs ou bibliotecas. Na dúvida, consulte a documentação oficial e cite a fonte no PR.
+- Itens `[Pendente]` bloqueiam o que dependem deles. Hoje: escolha A/B da ADR-003 e ADR-011 (spike de 3 dias) bloqueiam as migrations; D-05 a D-10 e L-18 estão abertos.
 
-Leia `docs/README.md`. As decisões de arquitetura (ADR-001 a 008) mandam sobre qualquer padrão genérico.
+## 2. Propriedade intelectual EOS (D-11) — obrigatório
 
-## Regras que nunca mudam sem ADR
+A Hype **não** tem licença da EOS Worldwide e não é implementadora. O EOS é só a base conceitual. Leia `docs/00-governance/ip-eos.md`.
 
-1. Estrutura `src/core`, `src/domains`, `src/capabilities` (ADR-001). Outro módulo só importa um domínio pelo `index.ts`. O lint bloqueia o resto.
-2. O navegador nunca escreve dados direto. Toda escrita é um comando de domínio no servidor (Server Action), validado com Zod e passando por `authorize()` (ADR-003, ADR-005).
-3. Todo registro de negócio tem `organization_id`. Todo repositório recebe o contexto da organização e filtra por ele (ADR-004). Recurso fora do escopo responde 404, não 403.
-4. Pessoa (`org_people`) é diferente de usuário (ADR-006). Tarefas são uma entidade única (ADR-007). Metas vivem só no motor de métricas (ADR-008).
-5. Código e banco usam termos neutros (`priorities`, `issues`, `meetings`, `vision`). Rótulos exibidos vêm de `core/terminology`. Nunca gere textos, modelos ou materiais oficiais da EOS.
-6. `process.env` só é lido em `src/core/config/env.ts`.
+- Use apenas os nomes da coluna "Nome no produto" e "Código" de `docs/00-governance/glossary.md`, na UI, no código, em nomes de tabelas, rotas, eventos, testes, seeds, comentários e mensagens de commit.
+- Nunca use os termos da coluna "Termo EOS a evitar" (por exemplo: Rocks, L10, Level 10, IDS, V/TO, Accountability Chart, People Analyzer, GWC, Traction, EOS, Scorecard EOS). Um lint de texto deve falhar o CI se aparecerem em `src/`, `supabase/` ou em textos de UI.
+- Nunca reproduza ferramentas, formulários, planilhas, textos ou layouts da EOS Worldwide, nem os carregue numa sessão de IA (os termos deles proíbem upload em IA generativa).
+- `docs/01-product/PRD-v1.0-original.md` é histórico e usa termos EOS. Ele não é fonte de nomes; o glossário prevalece.
 
-## Honestidade do modo demonstração
+## 3. Mapa da documentação
 
-- `DATA_SOURCE=demo` não tem autenticação nem segurança. Nunca escreva texto, comentário ou tela que sugira o contrário.
-- A faixa de modo demonstração aparece em toda a área privada enquanto `DATA_SOURCE=demo`.
-- Execuções de agentes e ações externas de automação são simuladas e sempre sinalizadas.
-- Nenhum botão sem comportamento: execute um comando, navegue, ou explique por que a ação ainda não existe.
+| Caminho | O que é | Status |
+| --- | --- | --- |
+| `docs/00-governance/decision-log.md` | Todas as decisões, com rótulo | Vivo |
+| `docs/00-governance/adr/` | ADR-001 a ADR-008 | [Aprovado] 19/12/2026 |
+| `docs/00-governance/glossary.md`, `ip-eos.md` | Nomenclatura obrigatória e limites de PI | [Aprovado] D-11 |
+| `docs/00-governance/open-items.md` | O que falta decidir | Vivo |
+| `docs/01-product/` | PRD original, diagnóstico, MVP, roadmap | Diagnóstico, MVP e roadmap são [Recomendação] |
+| `docs/02-domains/_spec-template.md` | Formato fixo de toda especificação de domínio | Usar sempre |
+| `docs/02-domains/execution/spec.md` | E2: regras RN-EXE-001..062, estados, eventos, telas, histórias, testes | [Aprovado] |
+| `docs/03-architecture/` | Arquitetura de sistema e revisão do modelo de dados | [Recomendação] onde rotulado |
+| `docs/04-data/` | Dicionários da Fundação e da E2 | [Aprovado] |
+| `docs/05-security/permission-matrix.md` / `.yaml` | 32 permissões × 4 papéis-modelo | [Aprovado]; o `.yaml` é a fonte para gerar código |
+| `docs/06-ai/agents-architecture.md` | Arquitetura de agentes (E8) | [Recomendação]; fora do MVP |
 
-## Como trabalhar
+Rótulos em todo documento: **[Aprovado]**, **[Recomendação]**, **[Hipótese]**, **[Pendente]**. Só [Aprovado] é contrato.
 
-- Interface em português do Brasil; identificadores de código em inglês.
-- Antes de entregar: `npm run check` (lint, tipos, testes unitários e build). Para fluxos de tela: `npm run test:e2e`.
-- Dados demonstrativos só em `src/demo`, tipados com os tipos de domínio.
-- Sem dependências de serviços pagos.
+## 4. Arquitetura (ADR-001, ADR-002)
+
+- Monólito modular em Next.js (App Router), TypeScript estrito. Camadas `src/core` (db, auth, authz, audit, events), `src/domains/<domínio>` e `src/capabilities`. Um domínio não importa o interior de outro; fronteiras checadas por lint.
+- Supabase: Postgres, Auth (MFA TOTP), Storage, Queues (pgmq), pg_cron. Realtime só em casos aprovados (ex.: reunião em andamento).
+- Toda mudança de esquema é migration versionada via Supabase CLI em `supabase/migrations/`. Nunca altere o banco pelo painel.
+
+## 5. Acesso a dados (ADR-003)
+
+- O navegador nunca escreve no banco e não lê tabelas de negócio direto. `anon` não tem grant em tabela de negócio.
+- Toda escrita é um comando de domínio no servidor (Server Action ou Route Handler), com entrada validada por Zod, que grava mudança, auditoria e evento (outbox) na mesma transação.
+- O servidor executa como `authenticated` com as claims verificadas do usuário (`withUserTransaction`). Nunca confie em claims vindas do cliente.
+- A chave secreta do Supabase (secret key ou `service_role` legada) só existe no worker, via `withServiceTransaction(reason, fn)`, e cada uso é auditado. Nunca no navegador, nunca em `NEXT_PUBLIC_*`, nunca em Server Actions comuns.
+
+## 6. Multi-tenancy e RLS (ADR-004)
+
+- Toda tabela de `public` tem `organization_id uuid not null`, `unique (organization_id, id)` e FKs compostas `(organization_id, x_id)`.
+- RLS habilitado **e forçado** em toda tabela de `public`, com uma política por operação.
+- Funções auxiliares de RLS ficam no schema `private` (não exposto), `security definer`, `set search_path = ''`, e são chamadas como `(select private.fn())` nas políticas.
+- Dados de autorização nunca em `user_metadata`. A organização ativa vem de cabeçalho validado contra `organization_members`, não do JWT.
+- Fora do escopo, responda 404, não 403.
+
+## 7. Autorização (ADR-005)
+
+- Permissão = `domínio.recurso.ação`, com escopo `own`, `team`, `department`, `reports` ou `org`, e sensibilidade.
+- `docs/05-security/permission-matrix.yaml` é a fonte. Um script gera: seed de `permissions` e papéis-modelo, tipos TypeScript de `authorize()` e testes pgTAP. Não edite os gerados à mão.
+- Papel com `admin.*` exige `aal2` (MFA), no servidor e em política restritiva no banco.
+- Consultor externo é tipo de membro com `expires_at`; nunca recebe `admin.*` nem `people.*`.
+- Acesso de suporte só por `access_grants` (até 72h), auditado.
+
+## 8. Modelo de dados
+
+- Pessoa (`org_people`) é separada de usuário (ADR-006). Diretório público pela view `org_people_directory`.
+- Uma única tabela `tasks`, com `origin_type` e vínculos tipados (`num_nonnulls(...) <= 1`) (ADR-007).
+- Um único motor de métricas: `metric_definitions` versionadas, `metric_targets`, `metric_values` imutáveis (correção via `supersedes_id` e `is_current`) (ADR-008).
+- Siga os nomes de tabela e coluna dos dicionários exatamente.
+
+## 9. Testes obrigatórios
+
+- pgTAP por tabela: dois tenants e quatro negativos (ler, inserir, alterar, excluir da outra organização). O CI falha se uma tabela de `public` estiver sem RLS ou sem teste.
+- pgTAP gerado da matriz: um positivo e um negativo por célula preenchida, um negativo por célula vazia.
+- Toda regra `RN-*` da spec tem pelo menos um teste que cita o ID no nome.
+- Não desative, pule ou enfraqueça teste para o CI passar.
+
+## 10. Como trabalhar
+
+- Comece cada tarefa citando a spec, as regras `RN-*` e as histórias `HU-*` que ela cobre.
+- PRs pequenos, um comando de domínio ou uma tela por vez. A descrição do PR lista os IDs cobertos e qualquer suposição, rotulada.
+- Idioma: documentação e textos de UI em português do Brasil; identificadores de código em inglês, conforme a coluna "Código" do glossário.

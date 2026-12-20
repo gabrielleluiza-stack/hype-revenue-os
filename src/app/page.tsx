@@ -46,8 +46,6 @@ export default function Home() {
                 <span className="text-muted-foreground"> — dados fictícios, sem banco e sem autenticação real</span>
               )}
             </dd>
-            <dt className="font-semibold">Terminologia</dt>
-            <dd data-testid="terminology">{config.terminology}</dd>
           </dl>
         </CardContent>
       </Card>

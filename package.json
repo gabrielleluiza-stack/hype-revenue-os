@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
+    "check": "npm run lint && npm run lint:terms && npm run typecheck && npm run test && npm run build",
+    "lint:terms": "node scripts/check-terms.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",

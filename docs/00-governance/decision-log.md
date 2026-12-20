@@ -1,0 +1,52 @@
+# Registro de decisões
+
+> Status: vivo. Toda decisão nova ou alterada entra aqui com data, quem decidiu e impacto. Fonte das decisões de 19/12/2026: [Diagnóstico do PRD](https://claude.ai/artifact/8H7yNyiEsxFe2uQXRuMWLb) e [ADRs 001–008](https://claude.ai/artifact/2EHA4JtpqjxGs4MCKT4LA1).
+
+Rótulos usados em todo o repositório:
+
+- **[Aprovado]**: decidido pela Gabrielle. Mudar exige nova entrada aqui, com justificativa e impacto.
+- **[Recomendação]**: proposta técnica ainda não aprovada explicitamente. Pode ser seguida, mas não é contrato.
+- **[Hipótese]**: suposição sem evidência. Precisa ser validada antes de virar regra.
+- **[Pendente]**: falta decisão. Não implemente nada que dependa dela.
+
+## Decisões de produto
+
+| ID | Data | Decisão | Status | Impacto |
+| --- | --- | --- | --- | --- |
+| D-01 | 19/12/2026 | MVP com CRM próprio enxuto | [Aprovado] | E3, modelo de CRM |
+| D-02 | 19/12/2026 | HubSpot só como integração futura; fora do escopo atual (nem migração) | [Aprovado] | E9 |
+| D-03 | 19/12/2026 | Comprador e usuário principal: empresas de software com time pequeno | [Aprovado] | MVP, preço, onboarding |
+| D-04 | 19/12/2026 | Metodologia EOS como base oficial do produto | [Aprovado], condição de licença substituída pela D-11 | Todo o produto |
+| D-11 | 19/12/2026 | Sem licença EOS e sem ser EOS Implementer. EOS é a base conceitual; nomenclatura própria; nenhum material ou marca da EOS Worldwide | [Aprovado] | Glossário obrigatório, UI, código, material comercial ([ip-eos.md](ip-eos.md)) |
+| D-05 | — | Tamanho, perfil e orçamento da equipe | [Pendente] | Datas do roadmap |
+| D-06 | — | Em que casos a Hype acessa dados de clientes | [Pendente]; o modelo atual (concessão temporária de até 72h) é [Recomendação] | ADR-017, contratos |
+| D-07 | — | Provedores de IA e política de dados | [Pendente] | E8, LGPD |
+| D-08 | — | Gateway de pagamento e nota fiscal | [Pendente] | E4 |
+| D-09 | — | Domínio e marca do SaaS separados da consultoria | [Pendente] | E4, site |
+| D-10 | — | Metas não funcionais: volumes, disponibilidade, RPO e RTO | [Pendente] | Plano do Supabase, particionamento |
+| L-18 | — | Prazos de retenção (auditoria, eventos, ex-colaboradores) | [Pendente], jurídico | E4 |
+| PI-01 | — | Validação jurídica de PI (marcas EOS, termos de uso) antes do primeiro piloto pago | [Pendente], recomendada | Material comercial |
+
+## Decisões de arquitetura
+
+| ID | Data | Decisão | Status |
+| --- | --- | --- | --- |
+| ADR-001 | 19/12/2026 | Monólito modular em Next.js (App Router), camadas core/domains/capabilities com fronteiras checadas por lint | [Aprovado] |
+| ADR-002 | 19/12/2026 | Supabase como plataforma de dados e autenticação | [Aprovado] |
+| ADR-003 | 19/12/2026 | Toda escrita passa por comandos de domínio no servidor. Opção A (conexão direta + RLS com `set local role`) ou B (RPC) será decidida por spike de 3 dias | [Aprovado]; escolha A/B [Pendente] |
+| ADR-004 | 19/12/2026 | Multi-tenancy em banco compartilhado com RLS forçado e FKs compostas | [Aprovado] |
+| ADR-005 | 19/12/2026 | Autorização em três eixos: ação, escopo e sensibilidade | [Aprovado] |
+| ADR-006 | 19/12/2026 | Pessoa da organização (`org_people`) separada de usuário | [Aprovado] |
+| ADR-007 | 19/12/2026 | Entidade única de tarefas | [Aprovado] |
+| ADR-008 | 19/12/2026 | Motor único de métricas e metas | [Aprovado] |
+| ADR-011 | — | Worker e fila (Supabase Queues/pgmq, pg_cron) | [Pendente], sai junto com o spike da ADR-003 |
+
+## Especificações
+
+| Documento | Data | Status |
+| --- | --- | --- |
+| Dicionário de dados da Fundação | 19/12/2026 | [Aprovado] com os ADRs |
+| Matriz de permissões (Fundação + E2) | 19/12/2026 | [Aprovado] |
+| Especificação da E2 (Execução) | 19/12/2026 | [Aprovado] |
+| `permission-matrix.yaml` | 20/12/2026 | Gerado a partir da matriz aprovada. `allowed_scopes` e `scope_columns` são [Recomendação] até a primeira revisão de código |
+| Lista inicial de métricas | — | Usa a lista da ADR-008 até a Gabrielle enviar a dela |
