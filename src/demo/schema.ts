@@ -255,6 +255,113 @@ export type PriorityUpdateRow = {
   created_at: string;
 };
 
+/* ---------- Métricas, metas e painéis (dicionário E2, 3.2; ADR-008) ---------- */
+
+export type MetricUnit = "count" | "currency" | "percent" | "duration_minutes" | "number";
+export type MetricDirection = "higher_is_better" | "lower_is_better";
+export type MetricPeriodicity = "week" | "month" | "quarter";
+export type MetricRollup = "sum" | "avg" | "last" | "max" | "min";
+export type MetricSourceType = "manual" | "formula" | "system";
+export type MetricFormula = {
+  op: "ratio" | "sum" | "difference" | "product";
+  operands: string[];
+  multiplier?: number;
+};
+
+/** Sujeito: empresa (tudo nulo), departamento, equipe ou pessoa. num_nonnulls(...) <= 1. */
+export type Subject = {
+  department_id: string | null;
+  team_id: string | null;
+  person_id: string | null;
+};
+
+export type MetricDefinitionRow = {
+  id: string;
+  organization_id: string;
+  key: string;
+  name: string;
+  description: string | null;
+  unit: MetricUnit;
+  currency: string | null;
+  decimals: number;
+  direction: MetricDirection;
+  periodicity: MetricPeriodicity;
+  rollup: MetricRollup;
+  source_type: MetricSourceType;
+  formula: MetricFormula | null;
+  system_calculator: string | null;
+  system_params: Record<string, unknown> | null;
+  default_owner_user_id: string | null;
+  version: number;
+  /** Unidade dona da definição, usada pelo escopo `department` de metrics.definition.manage (matriz). */
+  department_id: string | null;
+  team_id: string | null;
+  archived_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+/** Imutável. */
+export type MetricDefinitionVersionRow = {
+  id: string;
+  organization_id: string;
+  metric_id: string;
+  version: number;
+  snapshot: Record<string, unknown>;
+  created_by: string;
+  created_at: string;
+};
+
+export type MetricTargetRow = Subject & {
+  id: string;
+  organization_id: string;
+  metric_id: string;
+  period_id: string;
+  target_value: number;
+  tolerance_pct: number;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
+/** Imutável, salvo is_current (ADR-008). */
+export type MetricValueRow = Subject & {
+  id: string;
+  organization_id: string;
+  metric_id: string;
+  period_id: string;
+  value: number;
+  source: MetricSourceType;
+  definition_version: number;
+  entered_by: string | null;
+  note: string | null;
+  supersedes_id: string | null;
+  correction_reason: string | null;
+  is_current: boolean;
+  created_at: string;
+};
+
+export type ScorecardRow = {
+  id: string;
+  organization_id: string;
+  name: string;
+  team_id: string | null;
+  archived_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ScorecardItemRow = Subject & {
+  id: string;
+  organization_id: string;
+  scorecard_id: string;
+  metric_id: string;
+  owner_user_id: string;
+  position: number;
+  created_at: string;
+  updated_at: string;
+};
+
 export type DemoDatabase = {
   organizations: OrganizationRow[];
   profiles: ProfileRow[];
@@ -274,4 +381,10 @@ export type DemoDatabase = {
   priorities: PriorityRow[];
   priority_milestones: PriorityMilestoneRow[];
   priority_updates: PriorityUpdateRow[];
+  metric_definitions: MetricDefinitionRow[];
+  metric_definition_versions: MetricDefinitionVersionRow[];
+  metric_targets: MetricTargetRow[];
+  metric_values: MetricValueRow[];
+  scorecards: ScorecardRow[];
+  scorecard_items: ScorecardItemRow[];
 };
