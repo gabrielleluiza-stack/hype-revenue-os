@@ -21,9 +21,8 @@ export function activeMembership(db: FoundationSnapshot, organizationId: string,
  * Monta o contexto de autorização, equivalente ao que authz_scope_users/authz_scope_units
  * pré-calculam no banco. Devolve null se o usuário não é membro ativo (a rota responde 404).
  *
- * [Hipótese] Escopo `department`: o departamento da própria pessoa e os que ela chefia
- * (head_person_id), cada um com a subárvore. A matriz diz "departamento e subárvore" sem
- * fixar qual departamento é o do visualizador.
+ * Escopo `department` (D-14): o departamento da própria pessoa e os que ela chefia
+ * (head_person_id), cada um com a subárvore.
  */
 export function buildAuthzContext(
   db: FoundationSnapshot,
