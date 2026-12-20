@@ -7,13 +7,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "demo:reset": "node scripts/demo-reset.mjs",
+    "gen:permissions": "node scripts/gen-permissions.mjs",
     "lint": "eslint",
+    "lint:terms": "node scripts/check-terms.mjs",
+    "check:permissions": "node scripts/gen-permissions.mjs --check",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "npm run lint && npm run lint:terms && npm run typecheck && npm run test && npm run build",
-    "lint:terms": "node scripts/check-terms.mjs"
+    "check": "npm run lint && npm run lint:terms && npm run check:permissions && npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",
@@ -39,7 +42,8 @@
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   },
   "engines": {
     "node": ">=22"

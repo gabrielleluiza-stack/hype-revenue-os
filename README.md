@@ -36,6 +36,9 @@ O modo `demo` se recusa a iniciar com `NODE_ENV=production`. Use `npm run dev` p
 | Comando | Para quê |
 | --- | --- |
 | `npm run dev` | Servidor de desenvolvimento |
+| `npm run demo:reset` | Apaga as alterações feitas na demonstração (pasta `.demo-data/`) e volta aos dados iniciais |
+| `npm run gen:permissions` | Gera `src/core/authorization/matrix.generated.ts` a partir de `docs/05-security/permission-matrix.yaml` |
+| `npm run check:permissions` | Falha se o arquivo gerado estiver desatualizado em relação ao YAML |
 | `npm run lint` | Lint, incluindo as fronteiras entre módulos (ADR-001) |
 | `npm run lint:terms` | Falha se termos proibidos pelo glossário (D-11) aparecerem em `src/`, `supabase/`, `tests/` ou `public/` |
 | `npm run typecheck` | Checagem de tipos |

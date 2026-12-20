@@ -1,0 +1,190 @@
+/**
+ * Forma do banco de demonstração (D-12). Tabelas e colunas seguem
+ * docs/04-data/data-dictionary-foundation.md, para que a troca pelo Supabase (Etapa 6)
+ * mude o adaptador e não os nomes. Datas em ISO 8601 (texto).
+ */
+
+export type OrganizationRow = {
+  id: string;
+  name: string;
+  slug: string;
+  status: "trial" | "active" | "suspended" | "archived";
+  timezone: string;
+  locale: string;
+  default_currency: string;
+  week_starts_on: number;
+  fiscal_year_start_month: number;
+  is_platform_owner: boolean;
+  /** Campos livres validados por esquema; aqui, só a descrição de demonstração. */
+  settings: { segment?: string };
+  created_at: string;
+  updated_at: string;
+  archived_at: string | null;
+};
+
+export type ProfileRow = {
+  id: string;
+  full_name: string;
+  email: string;
+  avatar_path: string | null;
+  locale: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MemberType = "internal" | "external_consultant";
+
+export type OrganizationMemberRow = {
+  organization_id: string;
+  user_id: string;
+  member_type: MemberType;
+  status: "active" | "suspended" | "removed";
+  expires_at: string | null;
+  invited_by: string | null;
+  joined_at: string;
+  removed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type DepartmentRow = {
+  id: string;
+  organization_id: string;
+  name: string;
+  parent_id: string | null;
+  head_person_id: string | null;
+  created_at: string;
+  updated_at: string;
+  archived_at: string | null;
+};
+
+export type TeamRow = {
+  id: string;
+  organization_id: string;
+  department_id: string;
+  name: string;
+  lead_person_id: string | null;
+  created_at: string;
+  updated_at: string;
+  archived_at: string | null;
+};
+
+export type Seniority = "intern" | "junior" | "mid" | "senior" | "lead" | "head" | "executive";
+export type SalesFunction = "sdr" | "bdr" | "closer" | "account_manager" | "sales_manager";
+
+export type JobPositionRow = {
+  id: string;
+  organization_id: string;
+  name: string;
+  seniority: Seniority | null;
+  sales_function: SalesFunction | null;
+  description: string | null;
+  created_at: string;
+  updated_at: string;
+  archived_at: string | null;
+};
+
+export type EmploymentStatus = "active" | "on_leave" | "terminated";
+
+export type OrgPersonRow = {
+  id: string;
+  organization_id: string;
+  user_id: string | null;
+  full_name: string;
+  work_email: string | null;
+  job_position_id: string | null;
+  department_id: string | null;
+  manager_person_id: string | null;
+  employment_status: EmploymentStatus;
+  started_on: string | null;
+  ended_on: string | null;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  archived_at: string | null;
+};
+
+export type TeamMembershipRow = {
+  id: string;
+  organization_id: string;
+  team_id: string;
+  person_id: string;
+  role_in_team: "member" | "lead";
+  started_on: string;
+  ended_on: string | null;
+};
+
+export type RoleRow = {
+  id: string;
+  organization_id: string;
+  key: string;
+  name: string;
+  description: string | null;
+  is_system: boolean;
+  created_at: string;
+  updated_at: string;
+  archived_at: string | null;
+};
+
+export type RolePermissionRow = {
+  organization_id: string;
+  role_id: string;
+  permission_key: string;
+  scope: string;
+};
+
+export type MemberRoleRow = {
+  organization_id: string;
+  user_id: string;
+  role_id: string;
+  granted_by: string;
+  granted_at: string;
+};
+
+/** audit.audit_log: registro append-only de quem mudou o quê. Só colunas alteradas em old/new. */
+export type AuditLogRow = {
+  id: number;
+  organization_id: string | null;
+  occurred_at: string;
+  actor_type: "user" | "service" | "agent" | "system";
+  actor_user_id: string | null;
+  access_grant_id: string | null;
+  action: string;
+  table_name: string | null;
+  record_id: string | null;
+  changed_columns: string[] | null;
+  old_values: Record<string, unknown> | null;
+  new_values: Record<string, unknown> | null;
+  request_id: string | null;
+};
+
+/** outbox_events: evento de domínio gravado na mesma transação do comando. */
+export type OutboxEventRow = {
+  id: string;
+  organization_id: string;
+  event_type: string;
+  event_version: number;
+  aggregate_type: string;
+  aggregate_id: string;
+  payload: Record<string, unknown>;
+  idempotency_key: string;
+  actor_user_id: string | null;
+  occurred_at: string;
+  dispatched_at: string | null;
+};
+
+export type DemoDatabase = {
+  organizations: OrganizationRow[];
+  profiles: ProfileRow[];
+  organization_members: OrganizationMemberRow[];
+  departments: DepartmentRow[];
+  teams: TeamRow[];
+  job_positions: JobPositionRow[];
+  org_people: OrgPersonRow[];
+  team_memberships: TeamMembershipRow[];
+  roles: RoleRow[];
+  role_permissions: RolePermissionRow[];
+  member_roles: MemberRoleRow[];
+  audit_log: AuditLogRow[];
+  outbox_events: OutboxEventRow[];
+};

@@ -25,7 +25,7 @@ export function TopBar({
 }: {
   current: OrgOption;
   organizations: OrgOption[];
-  user: { name: string; roleLabel: string; jobTitle: string };
+  user: { name: string; roleLabel: string; jobTitle: string | null };
 }) {
   const [pending, startTransition] = useTransition();
 
@@ -73,7 +73,8 @@ export function TopBar({
           <DropdownMenuLabel className="flex flex-col gap-0.5">
             <span className="text-sm text-foreground">{user.name}</span>
             <span>
-              {user.jobTitle} · {user.roleLabel} (perfil fictício)
+              {user.jobTitle ? `${user.jobTitle} · ` : ""}
+              {user.roleLabel} (perfil fictício)
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />

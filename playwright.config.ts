@@ -21,7 +21,9 @@ export default defineConfig({
     { name: "celular", use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   ],
   webServer: {
-    command: `npm run dev -- --port ${PORT}`,
+    // Dados de demonstração próprios dos testes, apagados a cada início: não mexe nos dados de quem usa o app.
+    command: `npm run demo:reset && npm run dev -- --port ${PORT}`,
+    env: { DEMO_DATA_DIR: ".demo-data/e2e" },
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
