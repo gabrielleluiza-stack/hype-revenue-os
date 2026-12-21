@@ -411,8 +411,9 @@ export type TaskRow = {
   completion_criteria: string | null;
   origin_type: TaskOrigin;
   origin_ref: string | null;
-  /** Vínculos tipados da E2; no máximo um (num_nonnulls <= 1). */
+  /** Contexto: a reunião em que nasceu ou é revista. Fora da regra de vínculo único (D-18). */
   meeting_id: string | null;
+  /** Vínculos tipados da E2; no máximo um: num_nonnulls(priority_id, issue_id, goal_id) <= 1 (ADR-007, D-18). */
   priority_id: string | null;
   issue_id: string | null;
   goal_id: string | null;
