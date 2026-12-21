@@ -23,3 +23,12 @@
 - Nenhum vazamento de `role` ou de claims entre requisições que reutilizam a mesma conexão.
 
 **Consequências.** Esta decisão exige uma camada `core/db` com `withUserTransaction(user, fn)` e `withServiceTransaction(reason, fn)`. Esta última só é permitida no worker, e cada uso é auditado.
+
+**Resultado do spike (20/12/2026).** As opções A e B passaram nos quatro critérios. O spike achou um risco novo na opção A: um `set role` sem `local` contamina conexões do pooler e faz outras requisições agirem como outro usuário. A recomendação é a opção A com quatro salvaguardas. **Decisão (21/12/2026, Gabrielle): Opção A com as quatro salvaguardas [Aprovado].** Relatório: [`docs/03-architecture/spikes/adr-003-spike.md`](../../03-architecture/spikes/adr-003-spike.md).
+
+**Salvaguardas obrigatórias da opção A [Aprovado em 21/12/2026].**
+
+1. Toda consulta passa por `withUserTransaction` ou `withServiceTransaction`, que definem papel e claims com `set local` em toda transação (o de serviço define claims vazias). O cliente Postgres cru não é exportado de `core/db`.
+2. Lint e teste no CI falham com `set role`, `set session`, `reset role` ou `set_config(…, false)` fora de `core/db`.
+3. Comandos com linha disputada (reunião em andamento, contadores) são uma instrução só ou uma função SQL chamada dentro de `withUserTransaction`. Travar a linha o mais tarde possível.
+4. Teste de saúde do pool no CI e em produção: consulta fora de transação deve ver o papel de login e claims vazias; caso contrário, alerta e recicla a conexão.

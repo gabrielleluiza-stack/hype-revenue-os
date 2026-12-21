@@ -40,13 +40,13 @@ Rótulos usados em todo o repositório:
 | --- | --- | --- | --- |
 | ADR-001 | 19/12/2026 | Monólito modular em Next.js (App Router), camadas core/domains/capabilities com fronteiras checadas por lint | [Aprovado] |
 | ADR-002 | 19/12/2026 | Supabase como plataforma de dados e autenticação | [Aprovado] |
-| ADR-003 | 19/12/2026 | Toda escrita passa por comandos de domínio no servidor. Opção A (conexão direta + RLS com `set local role`) ou B (RPC) será decidida por spike de 3 dias | [Aprovado]; escolha A/B [Pendente] |
+| ADR-003 | 19/12/2026 | Toda escrita passa por comandos de domínio no servidor. Opção A (conexão direta + RLS com `set local role`) ou B (RPC) foi testada em spike em 20/12/2026: as duas passaram; recomendação A com salvaguardas ([relatório](../03-architecture/spikes/adr-003-spike.md)) | [Aprovado]; Opção A com 4 salvaguardas escolhida em 21/12/2026 |
 | ADR-004 | 19/12/2026 | Multi-tenancy em banco compartilhado com RLS forçado e FKs compostas | [Aprovado] |
 | ADR-005 | 19/12/2026 | Autorização em três eixos: ação, escopo e sensibilidade | [Aprovado] |
 | ADR-006 | 19/12/2026 | Pessoa da organização (`org_people`) separada de usuário | [Aprovado] |
 | ADR-007 | 19/12/2026 | Entidade única de tarefas | [Aprovado] |
 | ADR-008 | 19/12/2026 | Motor único de métricas e metas | [Aprovado] |
-| ADR-011 | — | Worker e fila (Supabase Queues/pgmq, pg_cron) | [Pendente], sai junto com o spike da ADR-003 |
+| ADR-011 | 21/12/2026 | Worker e fila: outbox com fan-out para pgmq na mesma transação; consumidores TypeScript numa rota interna da Vercel disparada por pg_cron a cada 5 s ([ADR](adr/ADR-011-worker-e-fila.md)) | [Aprovado] 21/12/2026 |
 
 ## Especificações
 
