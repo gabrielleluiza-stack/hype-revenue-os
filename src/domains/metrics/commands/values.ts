@@ -96,14 +96,17 @@ export function enterValue(
     throw new DomainError("Não dá para lançar valores de semanas futuras.");
 
   const current = currentValue(tx, metric.id, s, period.id);
-  const entry = entryPermission(tx, ctx, metric, s, period, currentWeekStart, [
-    current?.entered_by ?? null,
-  ]);
-  if (
-    !authorizeSubject(tx, ctx, "metrics.value.enter", s, [
-      current?.entered_by ?? null,
-    ])
-  )
+  const entry = entryPermission(
+    tx,
+    ctx,
+    metric,
+    s,
+    period,
+    currentWeekStart,
+    [current?.entered_by ?? null],
+    item.owner_user_id,
+  );
+  if (!entry.inScope)
     throw new DomainError(
       "Seu papel não lança valores para este sujeito (escopo de metrics.value.enter).",
     );

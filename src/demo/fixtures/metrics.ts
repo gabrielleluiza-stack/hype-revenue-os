@@ -220,7 +220,7 @@ const NUVEM_METRICS: OrgMetricsSpec = {
         {
           metric: "leads-aceitos",
           subject: { team: "prevendas" },
-          owner: "rafael",
+          owner: "larissa",
           target: 60,
           base: 56,
           noise: 8,

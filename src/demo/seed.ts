@@ -9,7 +9,7 @@ import { litoralDadosStructure, nuvemAgilStructure, type DemoUserKey, type Struc
 import type { DemoDatabase, OrganizationMemberRow, RoleRow } from "./schema";
 
 /** Muda quando a forma dos dados semeados muda; um arquivo salvo de versão diferente é descartado. */
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
 
 export const USERS: Record<DemoUserKey, string> = {
   marina: MARINA.id,

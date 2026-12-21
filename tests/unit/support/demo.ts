@@ -6,7 +6,7 @@ import { buildSeed } from "@/demo/seed";
 import type { DemoDatabase } from "@/demo/schema";
 
 export const ORG = { nuvem: demoId("organization", NUVEM, 1), litoral: demoId("organization", LITORAL, 1) };
-export const USER = { marina: MARINA.id, rafael: RAFAEL.id, bianca: BIANCA.id, paulo: PAULO.id, roberta: OTHER_MEMBERS.roberta.id };
+export const USER = { marina: MARINA.id, rafael: RAFAEL.id, bianca: BIANCA.id, paulo: PAULO.id, roberta: OTHER_MEMBERS.roberta.id, larissa: OTHER_MEMBERS.larissa.id };
 
 export const NOW = new Date("2026-12-20T12:00:00.000Z");
 

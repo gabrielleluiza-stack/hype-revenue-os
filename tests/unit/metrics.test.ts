@@ -946,6 +946,34 @@ describe("painel semanal (HU-EXE-04, tela 3)", () => {
   });
 });
 
+describe("dono da linha lança o valor dela (D-17, era MT-01)", () => {
+  it("D-17: com escopo own, a dona da linha da equipe lança e corrige o valor dessa linha", () => {
+    const db = freshDb();
+    const it = item(db, "Painel de Pré-vendas", "leads-aceitos");
+    expect(it.owner_user_id).toBe(USER.larissa);
+    const ctx = ctxFor(db, "larissa");
+    const w = week(db, 0);
+    expect(
+      exec(() => enterValue(db, ctx, { item_id: it.id, period_id: w.id, value: "58" }, NOW)).ok,
+    ).toBe(true);
+    expect(
+      exec(() =>
+        enterValue(db, ctx, { item_id: it.id, period_id: w.id, value: "61", reason: "Faltou um lote." }, NOW),
+      ).ok,
+    ).toBe(true);
+    const row = scorecardGrid(db, ctx, { scorecardId: it.scorecard_id }, NOW).rows.find((r) => r.itemId === it.id)!;
+    expect(row.cells.at(-1)!.canEnter).toBe(true);
+  });
+
+  it("D-17: sem ser dona, a mesma linha continua negada com escopo own; a janela da RN-EXE-011 segue valendo", () => {
+    const db = freshDb();
+    const it = item(db, "Painel de Pré-vendas", "leads-aceitos");
+    expect(exec(() => enterValue(db, ctxFor(db, "bianca"), { item_id: it.id, period_id: week(db, 0).id, value: "1" }, NOW)).ok).toBe(false);
+    const old = exec(() => enterValue(db, ctxFor(db, "larissa"), { item_id: it.id, period_id: week(db, 6).id, value: "1", reason: "Ajuste" }, NOW));
+    expect(old.ok).toBe(false);
+  });
+});
+
 describe("lembrete de valores (RN-EXE-015)", () => {
   it("RN-EXE-015: lista o dono de cada linha sem valor da semana anterior, sem fórmulas", () => {
     const db = freshDb();
