@@ -2,7 +2,7 @@
 
 SaaS multiempresa da Hype Consultorias para transformar estratégia em execução.
 
-Status em 21/12/2026: ADRs 001–008, Fundação e E2 aprovados. No modo demonstração já funcionam Configurações (pessoas, estrutura, papéis) e, da Execução, ciclos trimestrais, prioridades, o Painel Semanal de Indicadores, o catálogo de métricas com metas (módulo Metas), as issues da equipe com top 3, Minhas tarefas , a Reunião Semanal de Gestão (séries, condução com dados da equipe, notas e ata), os objetivos em árvore com status pela métrica, o Plano Estratégico com versões e comparação, e o Command Center. Com isso, a E2 está completa no modo demonstração. Pendente: spike de 3 dias da ADR-003 (opção A ou B) e ADR-011, antes das migrations da Fundação.
+Status em 21/12/2026: ADRs 001–008, Fundação e E2 aprovados. No modo demonstração já funcionam Configurações (pessoas, estrutura, papéis) e, da Execução, ciclos trimestrais, prioridades, o Painel Semanal de Indicadores, o catálogo de métricas com metas (módulo Metas), as issues da equipe com top 3, Minhas tarefas , a Reunião Semanal de Gestão (séries, condução com dados da equipe, notas e ata), os objetivos em árvore com status pela métrica, o Plano Estratégico com versões e comparação, e o Command Center. Com isso, a E2 está completa no modo demonstração. A ADR-003 (opção A com salvaguardas) e a ADR-011 (worker e fila) foram aprovadas em 21/12/2026, então as migrations da Fundação estão liberadas.
 
 - Regras para o Claude Code e para quem desenvolve: [CLAUDE.md](CLAUDE.md)
 - Decisões: [docs/00-governance/decision-log.md](docs/00-governance/decision-log.md)

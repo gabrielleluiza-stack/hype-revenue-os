@@ -10,7 +10,7 @@ Este arquivo vale para toda sessão do Claude Code neste repositório. Em confli
 - Se a especificação não responde algo, pare e pergunte. Não improvise regra de negócio, coluna, estado ou permissão. Registre a dúvida como `[Pendente]` em `docs/00-governance/open-items.md`.
 - Não altere decisão aprovada sem apresentar justificativa e impacto, e sem nova entrada no `decision-log.md`.
 - Não invente funcionalidade de ferramentas, APIs ou bibliotecas. Na dúvida, consulte a documentação oficial e cite a fonte no PR.
-- Itens `[Pendente]` bloqueiam o que dependem deles. Hoje: escolha A/B da ADR-003 e ADR-011 (spike de 3 dias) bloqueiam as migrations; D-05 a D-10 e L-18 estão abertos.
+- Itens `[Pendente]` bloqueiam o que dependem deles. Hoje: D-05 a D-10 e L-18 estão abertos.
 
 ## 2. Propriedade intelectual EOS (D-11) — obrigatório
 
@@ -26,7 +26,7 @@ A Hype **não** tem licença da EOS Worldwide e não é implementadora. O EOS é
 | Caminho | O que é | Status |
 | --- | --- | --- |
 | `docs/00-governance/decision-log.md` | Todas as decisões, com rótulo | Vivo |
-| `docs/00-governance/adr/` | ADR-001 a ADR-008 | [Aprovado] 19/12/2026 |
+| `docs/00-governance/adr/` | ADR-001 a ADR-008 (19/12/2026) e ADR-011 (21/12/2026) | [Aprovado] |
 | `docs/00-governance/glossary.md`, `ip-eos.md` | Nomenclatura obrigatória e limites de PI | [Aprovado] D-11 |
 | `docs/00-governance/open-items.md` | O que falta decidir | Vivo |
 | `docs/01-product/` | PRD original, diagnóstico, MVP, roadmap | Diagnóstico, MVP e roadmap são [Recomendação] |
@@ -49,8 +49,22 @@ Rótulos em todo documento: **[Aprovado]**, **[Recomendação]**, **[Hipótese]*
 
 - O navegador nunca escreve no banco e não lê tabelas de negócio direto. `anon` não tem grant em tabela de negócio.
 - Toda escrita é um comando de domínio no servidor (Server Action ou Route Handler), com entrada validada por Zod, que grava mudança, auditoria e evento (outbox) na mesma transação.
-- O servidor executa como `authenticated` com as claims verificadas do usuário (`withUserTransaction`). Nunca confie em claims vindas do cliente.
+- Caminho escolhido (21/12/2026): **opção A**, conexão Postgres direta pelo Supavisor em modo transação, Drizzle sobre postgres.js com `prepare: false`.
+- O servidor executa como `authenticated` com as claims verificadas do usuário (JWT verificado por JWKS). Nunca confie em claims vindas do cliente.
+- **Salvaguardas obrigatórias** (o spike provou que um `set role` sem `local` faz outra requisição agir como outro usuário):
+  1. Toda consulta passa por `withUserTransaction` ou `withServiceTransaction`, que fazem `set local` de papel e claims em toda transação. `core/db` não exporta o cliente cru.
+  2. É proibido `set role`, `set session`, `reset role` e `set_config(…, false)` fora de `core/db`; lint e teste no CI garantem isso.
+  3. Comandos com linha disputada (reunião em andamento, contadores) são uma instrução só ou uma função SQL chamada dentro de `withUserTransaction`. Trave a linha o mais tarde possível.
+  4. Teste de saúde do pool: consulta fora de transação deve ver o papel de login e claims vazias.
 - A chave secreta do Supabase (secret key ou `service_role` legada) só existe no worker, via `withServiceTransaction(reason, fn)`, e cada uso é auditado. Nunca no navegador, nunca em `NEXT_PUBLIC_*`, nunca em Server Actions comuns.
+
+## 5.1 Worker e fila (ADR-011)
+
+- Eventos: `emit(tx, type, payload)` insere no `outbox`; um trigger copia para as filas pgmq assinantes na mesma transação. Nunca chame `pgmq.send` direto do código de domínio.
+- Consumidores em TypeScript na rota interna `POST /api/worker/drain` (segredo `WORKER_CRON_SECRET`), disparada pelo pg_cron a cada 5 s, com Vercel Cron por minuto como reserva.
+- Cada mensagem: `processed_events` + efeito + `pgmq.delete` na mesma transação. Efeito externo usa `outbox_id` como chave de idempotência. 5 tentativas e depois `<fila>_dlq`.
+- Consumidor não depende de ordem. Job só de SQL roda direto no pg_cron. Nada de Edge Functions como worker.
+- `pgmq` e `pgmq_public` não recebem grant de `authenticated` nem são expostos na Data API.
 
 ## 6. Multi-tenancy e RLS (ADR-004)
 

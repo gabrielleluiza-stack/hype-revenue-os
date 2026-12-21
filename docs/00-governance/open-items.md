@@ -25,7 +25,7 @@ As duas primeiras linhas abaixo destravam a E1; as demais podem ser resolvidas d
 
 **Próximos artefatos, na ordem (atualizado em 20/12/2026):**
 
-1. Resultado do spike de ADR-003 (opção A ou B) e ADR-011 (worker e fila). Ainda pendente.
+1. Spike da ADR-003 executado em 20/12/2026 ([relatório](../03-architecture/spikes/adr-003-spike.md)). Opção A com salvaguardas escolhida em 21/12/2026. ADR-011 (worker e fila) aprovada em 21/12/2026.
 2. `permission-matrix.yaml`: concluído, com Fundação e E2 (`docs/05-security/permission-matrix.yaml`).
 3. Migrations da Fundação e suíte pgTAP de isolamento, geradas a partir de `docs/04-data/data-dictionary-foundation.md`. Liberado depois do item 1.
 4. Especificação da E2: concluída e aprovada em 19/12/2026 (`docs/02-domains/execution/spec.md`).
