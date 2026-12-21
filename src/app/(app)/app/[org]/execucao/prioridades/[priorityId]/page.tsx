@@ -67,7 +67,7 @@ export default async function PrioridadePage({ params, searchParams }: PageProps
         </p>
       )}
       {typeof aviso === "string" && (
-        <p role="note" className="rounded-xl border-2 border-foreground bg-accent px-4 py-3 text-sm font-medium">
+        <p role="note" className="rounded-xl border-2 border-primary/50 bg-accent px-4 py-3 text-sm font-medium">
           {aviso}
         </p>
       )}

@@ -24,13 +24,16 @@ export function SidebarNav({ org, onNavigate }: { org: string; onNavigate?: () =
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-secondary",
-              active && "bg-accent font-semibold hover:bg-accent",
+              "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground",
+              active &&
+                "bg-primary/10 font-semibold text-foreground before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-primary hover:bg-primary/15",
             )}
           >
-            <m.icon className="size-4 shrink-0" aria-hidden />
+            <m.icon className={cn("size-4 shrink-0", active && "text-primary")} aria-hidden />
             <span className="flex-1">{m.label}</span>
-            {m.depth === "Prévia" && <span className="text-[10px] font-semibold uppercase text-muted-foreground">Prévia</span>}
+            {m.depth === "Prévia" && (
+              <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Prévia</span>
+            )}
           </Link>
         );
       })}

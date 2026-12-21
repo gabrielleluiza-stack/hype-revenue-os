@@ -74,7 +74,9 @@ export function FormMessage({ state }: { state: ActionState }) {
       role={state.status === "error" ? "alert" : "status"}
       className={cn(
         "flex items-start gap-2 rounded-xl px-4 py-3 text-sm font-medium",
-        state.status === "error" ? "bg-destructive/10 text-destructive" : "bg-secondary",
+        state.status === "error"
+          ? "border border-destructive/30 bg-destructive/10 text-destructive"
+          : "border border-status-on-track/30 bg-status-on-track/10 text-status-on-track",
       )}
     >
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />

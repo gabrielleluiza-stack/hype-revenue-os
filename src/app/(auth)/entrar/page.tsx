@@ -30,7 +30,7 @@ export default async function EntrarPage({ searchParams }: PageProps<"/entrar">)
       <section className="flex flex-col gap-4">
         <Badge variant="accent">Modo demonstração</Badge>
         <h1 className="text-3xl font-bold sm:text-4xl">Escolha um perfil para explorar</h1>
-        <div role="note" className="flex max-w-3xl gap-3 rounded-2xl border-2 border-foreground p-4">
+        <div role="note" className="flex max-w-3xl gap-3 rounded-2xl border border-border-strong p-4">
           <ShieldAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
           <p className="text-sm">
             <strong>Isto não é um login.</strong> Não há senha nem segurança: qualquer pessoa neste computador pode escolher

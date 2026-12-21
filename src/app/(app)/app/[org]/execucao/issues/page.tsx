@@ -39,7 +39,7 @@ export default async function IssuesPage({ params, searchParams }: PageProps<"/a
         <span
           className={cn(
             "mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold",
-            i.rank ? "border-foreground bg-foreground text-background" : "border-dashed text-muted-foreground",
+            i.rank ? "border-primary bg-primary text-primary-foreground" : "border-dashed text-muted-foreground",
           )}
           aria-label={i.rank ? `Top ${i.rank}` : "Sem posição no top 3"}
         >
@@ -98,7 +98,7 @@ export default async function IssuesPage({ params, searchParams }: PageProps<"/a
                 <Link
                   href={`${base}?equipe=${t.id}`}
                   aria-current={t.id === team.id ? "page" : undefined}
-                  className={cn("inline-flex h-9 items-center rounded-full border px-3 text-sm font-semibold transition", t.id === team.id ? "border-primary bg-primary/10" : "hover:border-foreground")}
+                  className={cn("inline-flex h-9 items-center rounded-full border px-3 text-sm font-semibold transition", t.id === team.id ? "border-primary bg-primary/10" : "hover:border-primary/50")}
                 >
                   {t.name}
                 </Link>

@@ -90,7 +90,7 @@ export default async function PapeisPage({ params }: PageProps<"/app/[org]/confi
             cada organização recebe uma cópia.
           </p>
         </div>
-        <div role="note" className="flex max-w-3xl gap-3 rounded-2xl border-2 border-foreground p-4 text-sm">
+        <div role="note" className="flex max-w-3xl gap-3 rounded-2xl border border-border-strong p-4 text-sm">
           <ShieldCheck className="mt-0.5 size-5 shrink-0" aria-hidden />
           <p>
             Em produção, as permissões de Administração exigem verificação em duas etapas (MFA). No modo demonstração não
@@ -115,7 +115,7 @@ export default async function PapeisPage({ params }: PageProps<"/app/[org]/confi
             {groups.map((g) => (
               <tbody key={g}>
                 <tr className="border-b">
-                  <th colSpan={roles.length + 1} scope="colgroup" className="bg-background p-3 pt-5 text-left font-display text-base font-bold">
+                  <th colSpan={roles.length + 1} scope="colgroup" className="bg-card p-3 pt-5 text-left font-display text-base font-bold">
                     {GROUP_LABEL[g] ?? g}
                   </th>
                 </tr>

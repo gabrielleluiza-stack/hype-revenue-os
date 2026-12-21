@@ -50,7 +50,7 @@ export default async function IssuePage({ params, searchParams }: PageProps<"/ap
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full border-2 px-2.5 py-0.5 text-xs font-semibold">{ISSUE_STATUS_LABEL[i.status]}</span>
               <span className="rounded-full border px-2.5 py-0.5 text-xs">Lista {ISSUE_HORIZON_LABEL[i.horizon].toLowerCase()}</span>
-              {i.rank && <span className="rounded-full bg-foreground px-2.5 py-0.5 text-xs font-semibold text-background">Top {i.rank}</span>}
+              {i.rank && <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">Top {i.rank}</span>}
             </div>
             <h2 className="text-2xl font-bold">{i.title}</h2>
             <p className="text-sm text-muted-foreground">

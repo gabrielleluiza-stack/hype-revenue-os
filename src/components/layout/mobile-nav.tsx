@@ -15,19 +15,19 @@ export function MobileNav({ org }: { org: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const primary = APP_MODULES.filter((m) => m.mobilePrimary);
-  const itemClass = "flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium";
+  const itemClass = "flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium text-muted-foreground";
 
   return (
     <nav
       aria-label="Módulos principais"
-      className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-sidebar/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
     >
       {primary.map((m) => {
         const href = moduleHref(org, m.slug);
         const active = isActive(pathname, href, m.slug === "");
         return (
-          <Link key={m.slug || "home"} href={href} aria-current={active ? "page" : undefined} className={cn(itemClass, active && "font-bold")}>
-            <span className={cn("grid h-7 w-12 place-items-center rounded-full", active && "bg-accent")}>
+          <Link key={m.slug || "home"} href={href} aria-current={active ? "page" : undefined} className={cn(itemClass, active && "font-bold text-foreground")}>
+            <span className={cn("grid h-7 w-12 place-items-center rounded-full transition", active && "bg-primary/15 text-primary")}>
               <m.icon className="size-5" aria-hidden />
             </span>
             {m.label}

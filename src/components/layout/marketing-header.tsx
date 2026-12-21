@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { MARKETING_NAV } from "@/components/layout/marketing-nav";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -13,13 +13,16 @@ import { cn } from "@/lib/utils";
 export function MarketingHeader() {
   const pathname = usePathname();
   const linkClass = (href: string) =>
-    cn("rounded-full px-3 py-2 text-sm font-medium transition hover:bg-accent", pathname === href && "bg-accent");
+    cn(
+      "rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground",
+      pathname === href && "bg-primary/10 text-foreground",
+    );
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-18 w-full max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
         <Link href="/" className="flex items-center gap-3" aria-label="Hype Revenue OS, início">
-          <Image src="/logo-hype.png" alt="" width={39} height={50} className="h-12 w-auto" priority />
+          <BrandLogo priority />
           <span className="font-display text-lg font-bold leading-none">
             Revenue OS
           </span>

@@ -57,7 +57,7 @@ export default async function PessoasPage({ params, searchParams }: PageProps<"/
                   aria-current={active ? "true" : undefined}
                   className={cn(
                     "inline-flex h-8 items-center rounded-full border px-3 text-sm",
-                    active ? "border-foreground bg-accent font-semibold" : "hover:border-foreground",
+                    active ? "border-primary/50 bg-accent font-semibold" : "hover:border-primary/50",
                   )}
                 >
                   {name}

@@ -5,21 +5,21 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 outline-none aria-invalid:border-destructive",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl font-display text-sm font-semibold transition-all active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 outline-none aria-invalid:border-destructive",
   {
     variants: {
       variant: {
-        default: "border-2 border-primary bg-primary text-primary-foreground hover:bg-background hover:text-foreground",
-        accent: "border-2 border-primary bg-accent text-accent-foreground hover:bg-background",
-        destructive: "border-2 border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border-2 border-primary bg-background text-foreground hover:bg-accent",
+        default: "bg-primary text-primary-foreground shadow-[0_8px_24px_-12px_rgb(40_175_96/0.7)] hover:bg-primary/90",
+        accent: "border border-primary/40 bg-accent text-accent-foreground hover:border-primary/70 hover:bg-primary/15",
+        destructive: "bg-destructive-strong text-destructive-foreground hover:bg-destructive-strong/90",
+        outline: "border border-border-strong bg-transparent text-foreground hover:border-primary/50 hover:bg-primary/10",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-secondary",
-        link: "text-foreground underline-offset-4 hover:underline",
+        ghost: "text-foreground hover:bg-secondary",
+        link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-5 py-2",
-        sm: "h-8 gap-1.5 px-3.5",
+        sm: "h-8 gap-1.5 rounded-lg px-3.5",
         lg: "h-12 px-6 text-base",
         icon: "size-10",
       },

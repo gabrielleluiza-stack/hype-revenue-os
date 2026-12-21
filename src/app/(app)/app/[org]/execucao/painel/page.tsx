@@ -92,7 +92,7 @@ export default async function PainelPage({
                     "inline-flex h-9 items-center rounded-full border px-3 text-sm font-semibold transition",
                     s.id === sc.id
                       ? "border-primary bg-primary/10"
-                      : "hover:border-foreground",
+                      : "hover:border-primary/50",
                   )}
                 >
                   {s.name}
@@ -177,7 +177,7 @@ export default async function PainelPage({
                   <tr key={row.itemId} className="border-b last:border-0">
                     <th
                       scope="row"
-                      className="sticky left-0 z-10 bg-background px-3 py-2 text-left font-normal"
+                      className="sticky left-0 z-10 bg-card px-3 py-2 text-left font-normal"
                     >
                       <Link
                         href={`/app/${org}/metas/${row.metric.id}`}
@@ -216,7 +216,7 @@ export default async function PainelPage({
                             aria-label={label}
                             title={label}
                             className={cn(
-                              "relative flex h-11 min-w-16 flex-col items-center justify-center rounded-md px-1 tabular-nums transition hover:ring-2 hover:ring-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:outline-none",
+                              "relative flex h-11 min-w-16 flex-col items-center justify-center rounded-md px-1 tabular-nums transition hover:ring-2 hover:ring-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none",
                               style?.cell ?? "text-foreground",
                               c.versionBreak &&
                                 "border-l-4 border-dashed border-foreground/60",

@@ -27,7 +27,7 @@ export default function ProdutoPage() {
         <ol className="flex flex-wrap items-center gap-2 text-sm font-semibold">
           {FLOW.map((step, i) => (
             <li key={step} className="flex items-center gap-2">
-              <span className="rounded-full border-2 border-foreground px-4 py-2">{step}</span>
+              <span className="rounded-full border border-border-strong px-4 py-2">{step}</span>
               {i < FLOW.length - 1 && <span aria-hidden>→</span>}
             </li>
           ))}

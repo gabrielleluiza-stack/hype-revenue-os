@@ -1,16 +1,16 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Mail, MessageCircle } from "lucide-react";
 
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { MARKETING_NAV } from "@/components/layout/marketing-nav";
 import { SITE, mailLink, whatsappLink } from "@/lib/site";
 
 export function MarketingFooter() {
   return (
-    <footer className="mt-auto border-t-2 border-foreground">
+    <footer className="mt-auto border-t bg-sidebar">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-3">
         <div className="flex flex-col gap-3">
-          <Image src="/logo-hype.png" alt="Hype" width={62} height={80} className="h-20 w-auto self-start" />
+          <BrandLogo size="lg" alt="Hype" />
           <p className="max-w-xs text-sm text-muted-foreground">
             {SITE.product}: {SITE.tagline} Um produto da {SITE.company}.
           </p>
