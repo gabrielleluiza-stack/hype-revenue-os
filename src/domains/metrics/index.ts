@@ -22,12 +22,14 @@ import {
   scorecardEditor,
   scorecardGrid,
 } from "./queries/scorecard";
+import { goalProgress, metricChoices } from "./queries/progress";
 import { ownerOptions, teamOptions } from "./queries/shared";
 import type { MetricsTables } from "./types";
 
 export * from "./types";
 export { METRICS_EVENTS } from "./events";
 export { formatMetricValue } from "./format";
+export type { GoalProgress } from "./queries/progress";
 
 /** Leituras do motor de métricas (ADR-008): catálogo, painel semanal e célula. */
 export const metricsQueries = {
@@ -46,6 +48,12 @@ export const metricsQueries = {
     teamOptions(getMetricsStore().read(), ctx.organizationId),
   owners: (ctx: AuthzContext) =>
     ownerOptions(getMetricsStore().read(), ctx.organizationId, new Date()),
+  goalProgress: (
+    ctx: AuthzContext,
+    input: Parameters<typeof goalProgress>[2],
+  ) => goalProgress(getMetricsStore().read(), ctx, input),
+  metricChoices: (ctx: AuthzContext) =>
+    metricChoices(getMetricsStore().read(), ctx),
 };
 
 const bind =
