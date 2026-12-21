@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Organizações" };
 export default async function OrganizationPickerPage() {
   const user = await getSessionUser();
   if (!user) redirect("/entrar?next=/app");
-  const organizations = listOrganizationsFor(readDemoDb(), user.id);
+  const organizations = listOrganizationsFor(readDemoDb(user.sandbox), user.id);
 
   return (
     <main id="conteudo" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-5 py-12 sm:px-8">

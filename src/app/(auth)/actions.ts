@@ -6,7 +6,8 @@ import { z } from "zod";
 
 import { config } from "@/core/config/env";
 import { safeNext } from "@/core/identity/safe-next";
-import { DEMO_SESSION_COOKIE, findDemoProfile } from "@/core/identity/session";
+import { DEMO_SANDBOX_COOKIE, DEMO_SESSION_COOKIE, findDemoProfile } from "@/core/identity/session";
+import { resetDemoDb } from "@/demo/store";
 
 const enterSchema = z.object({
   profileId: z.string().min(1),
@@ -22,16 +23,20 @@ export async function enterDemo(formData: FormData) {
   });
   if (!findDemoProfile(input.profileId)) throw new Error("Perfil de demonstração desconhecido.");
 
-  (await cookies()).set(DEMO_SESSION_COOKIE, input.profileId, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 12,
-  });
+  const jar = await cookies();
+  const options = { httpOnly: true, sameSite: "lax" as const, secure: config.nodeEnv === "production", path: "/", maxAge: 60 * 60 * 12 };
+  jar.set(DEMO_SESSION_COOKIE, input.profileId, options);
+  // Demonstração hospedada (D-19): cada navegador ganha a própria cópia dos dados fictícios.
+  // Trocar de perfil mantém a cópia, para ver a mesma empresa por outro papel.
+  if (config.demoStorage === "memory" && !jar.get(DEMO_SANDBOX_COOKIE)) jar.set(DEMO_SANDBOX_COOKIE, crypto.randomUUID(), options);
   redirect(safeNext(input.next));
 }
 
 export async function signOut() {
-  (await cookies()).delete(DEMO_SESSION_COOKIE);
+  const jar = await cookies();
+  const sandbox = jar.get(DEMO_SANDBOX_COOKIE)?.value;
+  if (sandbox) resetDemoDb(sandbox);
+  jar.delete(DEMO_SANDBOX_COOKIE);
+  jar.delete(DEMO_SESSION_COOKIE);
   redirect("/entrar");
 }

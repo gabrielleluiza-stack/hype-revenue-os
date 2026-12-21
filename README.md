@@ -29,7 +29,18 @@ Abra http://localhost:3000. Opcional: `npm run setup` cria um `.env.local` para 
 | `demo` (padrão) | Dados fictícios de uma empresa de software. Alterações ficam só no seu computador | **Nenhuma.** Não há login real. Serve para ver a experiência |
 | `supabase` | Supabase local com login por e-mail e senha e isolamento entre organizações no banco | Real (etapa do Supabase) |
 
-O modo `demo` se recusa a iniciar com `NODE_ENV=production`. Use `npm run dev` para a demonstração.
+O modo `demo` gravando em arquivo se recusa a iniciar com `NODE_ENV=production`. Use `npm run dev` para a demonstração local.
+
+### Demonstração hospedada (Vercel, D-19)
+
+Para mostrar a outras pessoas por um link, publique na Vercel com estas variáveis de ambiente (Project Settings > Environment Variables):
+
+| Variável | Valor |
+| --- | --- |
+| `DATA_SOURCE` | `demo` |
+| `DEMO_STORAGE` | `memory` |
+
+Com `DEMO_STORAGE=memory`, cada navegador que entra recebe uma cópia própria dos dados fictícios, na memória do servidor. Um visitante não vê o que outro alterou. As cópias somem quando o servidor reinicia, depois de 2 horas sem uso ou quando a memória enche (até 40 por servidor), e então voltam aos dados iniciais. Nada é gravado em disco. Continua **sem login e sem segurança**, com a faixa de demonstração em todas as telas: não use dados reais. O endereço `*.vercel.app` é gratuito; domínio próprio é opcional.
 
 ## Comandos
 

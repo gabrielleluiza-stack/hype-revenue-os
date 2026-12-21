@@ -4,7 +4,7 @@ import { ShieldAlert } from "lucide-react";
 import { enterDemo } from "@/app/(auth)/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { config } from "@/core/config/env";
+import { config, isHostedDemo } from "@/core/config/env";
 import { demoLoginCards } from "@/demo/fixtures/profiles";
 
 export const metadata: Metadata = { title: "Entrar" };
@@ -33,8 +33,10 @@ export default async function EntrarPage({ searchParams }: PageProps<"/entrar">)
         <div role="note" className="flex max-w-3xl gap-3 rounded-2xl border border-border-strong p-4">
           <ShieldAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
           <p className="text-sm">
-            <strong>Isto não é um login.</strong> Não há senha nem segurança: qualquer pessoa neste computador pode escolher
-            qualquer perfil. Os dados são fictícios e ficam só nesta máquina. O login real chega na etapa do Supabase.
+            <strong>Isto não é um login.</strong>{" "}
+            {isHostedDemo(config)
+              ? "Não há senha nem segurança: qualquer pessoa escolhe qualquer perfil. Os dados são fictícios, e cada navegador recebe uma cópia própria, que some quando o servidor reinicia. Não digite dados reais. O login real chega na etapa do Supabase."
+              : "Não há senha nem segurança: qualquer pessoa neste computador pode escolher qualquer perfil. Os dados são fictícios e ficam só nesta máquina. O login real chega na etapa do Supabase."}
           </p>
         </div>
       </section>

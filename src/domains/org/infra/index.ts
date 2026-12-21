@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { AuthzContext } from "@/core/authorization";
 import { config } from "@/core/config/env";
 
 import type { OrgTables } from "../types";
@@ -15,7 +16,7 @@ export type OrgStore = {
   transaction<T>(fn: (tx: OrgTables) => T): T;
 };
 
-export function getOrgStore(): OrgStore {
-  if (config.dataSource === "demo") return demoOrgStore;
+export function getOrgStore(ctx: AuthzContext): OrgStore {
+  if (config.dataSource === "demo") return demoOrgStore(ctx);
   throw new Error("DATA_SOURCE=supabase ainda não tem adaptador: ele chega na Etapa 6.");
 }

@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { buildAuthzContext, type AuthzContext } from "@/core/authorization";
 import { getSessionUser, type SessionUser } from "@/core/identity/session";
-import { readDemoDb } from "@/demo/store";
+import { bindSandbox, readDemoDb } from "@/demo/store";
 
 import { listOrganizationsFor, resolveActiveOrganization, type Organization } from "./organizations";
 
@@ -29,11 +29,13 @@ export const requireOrgContext = cache(async (slug: string): Promise<OrgContext>
   const user = await getSessionUser();
   if (!user) redirect(`/entrar?next=/app/${encodeURIComponent(slug)}`);
 
-  const db = readDemoDb();
+  const db = readDemoDb(user.sandbox);
   const organization = resolveActiveOrganization(db, user.id, slug);
   if (!organization) notFound();
   const authz = buildAuthzContext(db, organization.id, user.id, user.assurance);
   if (!authz) notFound();
+  // Os adaptadores dos domínios leem e gravam na cópia do visitante por este vínculo (D-19).
+  bindSandbox(authz, user.sandbox);
 
   const roleIds = new Set(
     db.member_roles.filter((m) => m.organization_id === organization.id && m.user_id === user.id).map((m) => m.role_id),

@@ -33,27 +33,27 @@ export type { GoalProgress } from "./queries/progress";
 
 /** Leituras do motor de métricas (ADR-008): catálogo, painel semanal e célula. */
 export const metricsQueries = {
-  catalog: (ctx: AuthzContext) => metricCatalog(getMetricsStore().read(), ctx),
+  catalog: (ctx: AuthzContext) => metricCatalog(getMetricsStore(ctx).read(), ctx),
   metric: (ctx: AuthzContext, id: string) =>
-    metricDetail(getMetricsStore().read(), ctx, id),
+    metricDetail(getMetricsStore(ctx).read(), ctx, id),
   metricFormOptions: (ctx: AuthzContext, editingId?: string) =>
-    metricFormOptions(getMetricsStore().read(), ctx, editingId),
+    metricFormOptions(getMetricsStore(ctx).read(), ctx, editingId),
   grid: (ctx: AuthzContext, opts?: { scorecardId?: string }) =>
-    scorecardGrid(getMetricsStore().read(), ctx, opts),
+    scorecardGrid(getMetricsStore(ctx).read(), ctx, opts),
   cell: (ctx: AuthzContext, itemId: string, periodId: string) =>
-    cellDetail(getMetricsStore().read(), ctx, itemId, periodId),
+    cellDetail(getMetricsStore(ctx).read(), ctx, itemId, periodId),
   scorecardEditor: (ctx: AuthzContext, id: string) =>
-    scorecardEditor(getMetricsStore().read(), ctx, id),
+    scorecardEditor(getMetricsStore(ctx).read(), ctx, id),
   teams: (ctx: AuthzContext) =>
-    teamOptions(getMetricsStore().read(), ctx.organizationId),
+    teamOptions(getMetricsStore(ctx).read(), ctx.organizationId),
   owners: (ctx: AuthzContext) =>
-    ownerOptions(getMetricsStore().read(), ctx.organizationId, new Date()),
+    ownerOptions(getMetricsStore(ctx).read(), ctx.organizationId, new Date()),
   goalProgress: (
     ctx: AuthzContext,
     input: Parameters<typeof goalProgress>[2],
-  ) => goalProgress(getMetricsStore().read(), ctx, input),
+  ) => goalProgress(getMetricsStore(ctx).read(), ctx, input),
   metricChoices: (ctx: AuthzContext) =>
-    metricChoices(getMetricsStore().read(), ctx),
+    metricChoices(getMetricsStore(ctx).read(), ctx),
 };
 
 const bind =
@@ -61,7 +61,7 @@ const bind =
     command: (tx: MetricsTables, ctx: AuthzContext, input: unknown) => R,
   ) =>
   (ctx: AuthzContext, input: unknown) =>
-    run(() => getMetricsStore().transaction((tx) => command(tx, ctx, input)));
+    run(() => getMetricsStore(ctx).transaction((tx) => command(tx, ctx, input)));
 
 /** Comandos do motor de métricas: validam, autorizam e gravam com auditoria e evento na mesma escrita. */
 export const metricsCommands = {
