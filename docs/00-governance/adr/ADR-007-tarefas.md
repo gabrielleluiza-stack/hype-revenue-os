@@ -17,3 +17,5 @@
 7. Marcos de prioridade trimestral (`priority_milestones`) continuam separados. Eles são pontos de controle com data, não ações, e podem ter tarefas vinculadas.
 
 **Consequências.** “Minhas tarefas” é uma única consulta. Indicadores como “to-dos concluídos na semana” e “tarefas vencidas” funcionam igual em todos os módulos. A tabela entra na E2.
+
+**Emenda de 21/12/2026 (D-18).** `meeting_id` deixa de ser vínculo e passa a ser contexto: a reunião em que a tarefa nasceu ou é revista. Ele fica fora do `num_nonnulls`, que passa a ser `check (num_nonnulls(priority_id, issue_id, goal_id) <= 1)` na E2, com cada alvo novo (`deal_id`, `contact_id`, `company_id`, `development_plan_id`) entrando nessa lista. Assim, uma tarefa criada na reunião a partir de uma issue guarda `meeting_id` e `issue_id`, como pedem a RN-EXE-043 e a HU-EXE-10.

@@ -42,6 +42,26 @@ export function localDate(instant: Date, timezone: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(instant);
 }
 
+/** Dia da semana ISO de uma data local: 1 = segunda ... 7 = domingo. */
+export function isoWeekday(date: string): number {
+  return ((parse(date).getUTCDay() + 6) % 7) + 1;
+}
+
+/** Instante (UTC) de uma data e hora locais ("HH:MM") no fuso da organização. */
+export function zonedInstant(date: string, time: string, timezone: string): Date {
+  const [h, m] = time.split(":").map(Number);
+  const guess = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10), h, m);
+  const offsetAt = (instant: number) => {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: timezone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+    }).formatToParts(new Date(instant));
+    const get = (t: string) => +parts.find((p) => p.type === t)!.value;
+    return Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute")) - instant;
+  };
+  const first = guess - offsetAt(guess);
+  return new Date(guess - offsetAt(first));
+}
+
 /** Semana que contém a data local (RN-EXE-004). */
 export function weekOf(date: string, weekStartsOn: number): { starts_on: string; ends_on: string } {
   const isoWeekday = ((parse(date).getUTCDay() + 6) % 7) + 1; // 1 = segunda ... 7 = domingo

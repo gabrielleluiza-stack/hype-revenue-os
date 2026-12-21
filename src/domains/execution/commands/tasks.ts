@@ -2,12 +2,13 @@ import { z } from "zod";
 
 import { DomainError, optionalId, parseInput, record, requirePermission } from "@/core/commands";
 import { activeMembership, authorize, type AuthzContext } from "@/core/authorization";
-import { localDate } from "@/core/calendar";
+import { addDays, localDate } from "@/core/calendar";
 import type { TaskOrigin, TaskRow } from "@/demo/schema";
 
 import { EXECUTION_EVENTS } from "../events";
 import { taskRef, userInScope } from "../queries/work-shared";
-import { OPEN_TASK, TASK_MOVES, type ExecutionTables } from "../types";
+import { MEETING_TASK_DEFAULT_DAYS, OPEN_TASK, TASK_MOVES, type ExecutionTables } from "../types";
+import { loadLiveMeeting } from "./meeting-shared";
 
 const date = z.string("Escolha o prazo.").regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
 const invalid = (fields: Record<string, string>) => new DomainError("Confira os campos destacados.", fields);
@@ -22,6 +23,8 @@ export const createTaskSchema = z.object({
   completion_criteria: z.preprocess(optionalId, z.string().trim().max(1000, "Até 1.000 caracteres.").optional()),
   issue_id: z.preprocess(optionalId, z.uuid().optional()),
   priority_id: z.preprocess(optionalId, z.uuid().optional()),
+  /** RN-EXE-043: criada na reunião (com a issue em discussão, quando houver). */
+  meeting_id: z.preprocess(optionalId, z.uuid().optional()),
 });
 
 type TaskInput = z.infer<typeof createTaskSchema>;
@@ -35,7 +38,7 @@ export function createTaskRow(
   tx: ExecutionTables,
   ctx: AuthzContext,
   v: TaskInput,
-  origin: { type: TaskOrigin; ref: string | null },
+  origin: { type: TaskOrigin; ref: string | null; meetingId?: string },
   now: Date,
   fieldPrefix = "",
 ): TaskRow {
@@ -70,7 +73,7 @@ export function createTaskRow(
     completion_criteria: v.completion_criteria ?? null,
     origin_type: origin.type,
     origin_ref: origin.ref,
-    meeting_id: null,
+    meeting_id: origin.meetingId ?? null,
     priority_id: v.priority_id ?? null,
     issue_id: v.issue_id ?? null,
     goal_id: null,
@@ -106,7 +109,19 @@ export function createTaskRow(
 /** HU-EXE-12. Cria uma tarefa avulsa ou ligada a uma issue ou prioridade. */
 export function createTask(tx: ExecutionTables, ctx: AuthzContext, input: unknown, now = new Date()): { id: string } {
   requirePermission(ctx, "execution.task.create");
-  const v = parseInput(createTaskSchema, input);
+  const raw = (input ?? {}) as Record<string, unknown>;
+  // RN-EXE-043: na reunião, o prazo em branco vira hoje + 7 dias.
+  const withDefault =
+    raw.meeting_id && !raw.due_on
+      ? { ...raw, due_on: addDays(localDate(now, tx.organizations.find((o) => o.id === ctx.organizationId)!.timezone), MEETING_TASK_DEFAULT_DAYS) }
+      : raw;
+  const v = parseInput(createTaskSchema, withDefault);
+  if (v.meeting_id) {
+    const m = loadLiveMeeting(tx, ctx, v.meeting_id);
+    if (v.issue_id && tx.issues.find((i) => i.id === v.issue_id)?.team_id !== m.team_id) throw invalid({ issue_id: "Esta issue é de outra equipe." });
+    const row = createTaskRow(tx, ctx, { ...v, team_id: v.team_id ?? m.team_id }, { type: "meeting", ref: m.id, meetingId: m.id }, now);
+    return { id: row.id };
+  }
   const origin: TaskOrigin = v.issue_id ? "issue" : v.priority_id ? "priority" : "manual";
   const row = createTaskRow(tx, ctx, v, { type: origin, ref: v.issue_id ?? v.priority_id ?? null }, now);
   return { id: row.id };

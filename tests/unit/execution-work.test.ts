@@ -83,7 +83,8 @@ describe("issues (HU-EXE-08, RN-EXE-030 a 034)", () => {
     );
     expect(r).toMatchObject({ ok: true, tasks: 2 });
     expect(i).toMatchObject({ status: "resolved", rank: null, resolved_by: USER.rafael });
-    const created = db.tasks.filter((t) => t.issue_id === i.id);
+    // Só as criadas agora: a issue já tinha uma tarefa da reunião passada (seed).
+    const created = db.tasks.filter((t) => t.issue_id === i.id && t.created_at === NOW.toISOString());
     expect(created).toHaveLength(2);
     expect(created.every((t) => t.origin_type === "issue" && t.origin_ref === i.id && t.team_id === i.team_id)).toBe(true);
   });

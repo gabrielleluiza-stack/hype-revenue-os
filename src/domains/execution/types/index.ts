@@ -1,7 +1,7 @@
-import type { DemoDatabase, IssueHorizon, IssueStatus, PriorityLevel, PriorityStatus, TaskOrigin, TaskPriority, TaskStatus } from "@/demo/schema";
+import type { DemoDatabase, IssueHorizon, IssueStatus, MeetingAnnouncementKind, MeetingAttendance, MeetingBlock, MeetingBlockType, MeetingIssueOutcome, MeetingStatus, PriorityLevel, PriorityStatus, TaskOrigin, TaskPriority, TaskStatus } from "@/demo/schema";
 
 export type { CommandResult } from "@/core/commands";
-export type { CycleStatus, IssueHorizon, IssueStatus, PriorityLevel, PriorityStatus, TaskOrigin, TaskPriority, TaskStatus } from "@/demo/schema";
+export type { CycleStatus, IssueHorizon, IssueStatus, MeetingAnnouncementKind, MeetingAttendance, MeetingBlock, MeetingBlockType, MeetingIssueOutcome, MeetingStatus, PriorityLevel, PriorityStatus, TaskOrigin, TaskPriority, TaskStatus } from "@/demo/schema";
 
 /** Tabelas que o domínio de execução lê e escreve (dicionário E2 e as da Fundação que ele consulta). */
 export type ExecutionTables = Pick<
@@ -22,6 +22,11 @@ export type ExecutionTables = Pick<
   | "tasks"
   | "task_dependencies"
   | "notifications"
+  | "meeting_series"
+  | "meetings"
+  | "meeting_attendees"
+  | "meeting_announcements"
+  | "meeting_issue_discussions"
   | "audit_log"
   | "outbox_events"
 >;
@@ -121,3 +126,44 @@ export const TASK_MOVES: Record<TaskStatus, TaskStatus[]> = {
 };
 /** Até quantas tarefas a resolução de uma issue cria de uma vez (tela 6). */
 export const RESOLUTION_TASK_SLOTS = 3;
+
+/* ---------- Reunião Semanal de Gestão (glossário: nunca o nome de terceiros) ---------- */
+
+export const MEETING_BLOCK_TYPES: readonly MeetingBlockType[] = ["opening", "indicators", "priorities", "announcements", "tasks_review", "issues", "closing"];
+export const MEETING_BLOCK_LABEL: Record<MeetingBlockType, string> = {
+  opening: "Abertura",
+  indicators: "Indicadores",
+  priorities: "Prioridades",
+  announcements: "Avisos",
+  tasks_review: "Revisão de tarefas",
+  issues: "Issues",
+  closing: "Fechamento",
+};
+/** Modelo da Hype para uma série nova: blocos e tempos são da empresa e podem ser mudados (D-11). */
+export const DEFAULT_AGENDA: MeetingBlock[] = [
+  { type: "opening", label: MEETING_BLOCK_LABEL.opening, minutes: 5 },
+  { type: "indicators", label: MEETING_BLOCK_LABEL.indicators, minutes: 10 },
+  { type: "priorities", label: MEETING_BLOCK_LABEL.priorities, minutes: 10 },
+  { type: "announcements", label: MEETING_BLOCK_LABEL.announcements, minutes: 5 },
+  { type: "tasks_review", label: MEETING_BLOCK_LABEL.tasks_review, minutes: 10 },
+  { type: "issues", label: MEETING_BLOCK_LABEL.issues, minutes: 45 },
+  { type: "closing", label: MEETING_BLOCK_LABEL.closing, minutes: 5 },
+];
+export const MEETING_STATUS_LABEL: Record<MeetingStatus, string> = {
+  scheduled: "Agendada",
+  in_progress: "Em andamento",
+  completed: "Encerrada",
+  canceled: "Cancelada",
+};
+export const ATTENDANCE_LABEL: Record<MeetingAttendance, string> = { present: "Presente", absent: "Ausente", excused: "Justificada" };
+export const ANNOUNCEMENT_KIND_LABEL: Record<MeetingAnnouncementKind, string> = { customer: "Cliente", team: "Equipe", general: "Geral" };
+export const ISSUE_OUTCOME_LABEL: Record<MeetingIssueOutcome, string> = { resolved: "Resolvida", carried_over: "Fica para a próxima", dropped: "Descartada" };
+export const WEEKDAY_LABEL: Record<number, string> = { 1: "Segunda", 2: "Terça", 3: "Quarta", 4: "Quinta", 5: "Sexta", 6: "Sábado", 7: "Domingo" };
+/** RN-EXE-043: prazo padrão das tarefas criadas na reunião. */
+export const MEETING_TASK_DEFAULT_DAYS = 7;
+/** RN-EXE-047: horas depois das quais o worker encerra uma reunião esquecida. */
+export const MEETING_STALE_HOURS = 4;
+/** RN-EXE-045: notas abaixo disso pedem um comentário (opcional). */
+export const RATING_COMMENT_BELOW = 8;
+/** RN-EXE-048: a próxima reunião da série nasce até 7 dias antes da data. */
+export const MEETING_LEAD_DAYS = 7;
