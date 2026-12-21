@@ -22,6 +22,9 @@ const KINDS = {
   metric_value: "17",
   scorecard: "18",
   scorecard_item: "19",
+  issue: "20",
+  task: "21",
+  notification: "22",
 } as const;
 
 export type DemoIdKind = keyof typeof KINDS;

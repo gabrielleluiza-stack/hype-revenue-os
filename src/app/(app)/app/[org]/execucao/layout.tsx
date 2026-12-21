@@ -8,6 +8,7 @@ export default async function ExecucaoLayout({ children, params }: LayoutProps<"
   const tabs = [
     { href: "", label: "Prioridades do ciclo" },
     { href: "painel", label: "Painel semanal" },
+    { href: "issues", label: "Issues" },
     { href: "planejamento", label: "Planejamento trimestral" },
   ];
   return (

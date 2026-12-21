@@ -5,7 +5,10 @@ import { run } from "@/core/commands";
 
 import { activateCycle, closeCycle } from "./commands/cycles";
 import { addMilestone, closePriority, createPriority, reopenPriority, toggleMilestone, updatePriorityStatus } from "./commands/priorities";
+import { createIssue, dropIssue, moveIssue, reopenIssue, resolveIssue, setIssueRank } from "./commands/issues";
+import { addDependency, cancelTask, changeTaskStatus, createTask, removeDependency, reopenTask } from "./commands/tasks";
 import { getExecutionStore } from "./infra";
+import { issueDetail, issueFormOptions, issuesBoard, myTasks, oldWeeklyIssues, taskDetail, taskFormOptions } from "./queries/work";
 import { cycleOverview, planningOverview, priorityDetail, priorityFormOptions } from "./queries/priorities";
 import type { ExecutionTables } from "./types";
 
@@ -18,6 +21,13 @@ export const executionQueries = {
   priority: (ctx: AuthzContext, id: string) => priorityDetail(getExecutionStore().read(), ctx, id),
   priorityFormOptions: (ctx: AuthzContext) => priorityFormOptions(getExecutionStore().read(), ctx),
   planning: (ctx: AuthzContext) => planningOverview(getExecutionStore().read(), ctx),
+  issuesBoard: (ctx: AuthzContext, opts?: { teamId?: string }) => issuesBoard(getExecutionStore().read(), ctx, opts),
+  issue: (ctx: AuthzContext, id: string) => issueDetail(getExecutionStore().read(), ctx, id),
+  issueFormOptions: (ctx: AuthzContext, opts?: { teamId?: string; priorityId?: string }) => issueFormOptions(getExecutionStore().read(), ctx, opts),
+  oldWeeklyIssues: (ctx: AuthzContext) => oldWeeklyIssues(getExecutionStore().read(), ctx),
+  myTasks: (ctx: AuthzContext, opts?: Parameters<typeof myTasks>[2]) => myTasks(getExecutionStore().read(), ctx, opts),
+  task: (ctx: AuthzContext, id: string) => taskDetail(getExecutionStore().read(), ctx, id),
+  taskFormOptions: (ctx: AuthzContext, opts?: { issueId?: string; priorityId?: string }) => taskFormOptions(getExecutionStore().read(), ctx, opts),
 };
 
 const bind =
@@ -35,4 +45,16 @@ export const executionCommands = {
   toggleMilestone: bind(toggleMilestone),
   activateCycle: bind(activateCycle),
   closeCycle: bind(closeCycle),
+  createIssue: bind(createIssue),
+  setIssueRank: bind(setIssueRank),
+  resolveIssue: bind(resolveIssue),
+  dropIssue: bind(dropIssue),
+  reopenIssue: bind(reopenIssue),
+  moveIssue: bind(moveIssue),
+  createTask: bind(createTask),
+  changeTaskStatus: bind(changeTaskStatus),
+  cancelTask: bind(cancelTask),
+  reopenTask: bind(reopenTask),
+  addDependency: bind(addDependency),
+  removeDependency: bind(removeDependency),
 };

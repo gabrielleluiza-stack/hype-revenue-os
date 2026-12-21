@@ -8,6 +8,8 @@ import { executionQueries } from "@/domains/execution";
 
 import { activateCycleAction, closeCycleAction } from "../actions";
 import { ActivateCycleForm, CloseCycleForm } from "../_components/cycle-forms";
+import { moveIssueAction } from "../issues/actions";
+import { ToQuarterlyButton } from "../issues/_components/issue-forms";
 
 export const metadata: Metadata = { title: "Planejamento trimestral" };
 
@@ -17,6 +19,7 @@ export default async function PlanejamentoPage({ params }: PageProps<"/app/[org]
   const { org } = await params;
   const { authz } = await requireOrgContext(org);
   const plan = executionQueries.planning(authz);
+  const oldIssues = executionQueries.oldWeeklyIssues(authz);
   const base = `/app/${org}/execucao`;
 
   return (
@@ -100,6 +103,36 @@ export default async function PlanejamentoPage({ params }: PageProps<"/app/[org]
               ))}
             </ul>
           </div>
+        )}
+      </section>
+
+      <section aria-labelledby="issues-antigas" className="flex flex-col gap-4 rounded-2xl border p-6 lg:col-span-2">
+        <h2 id="issues-antigas" className="text-xl font-bold">
+          Issues semanais com mais de 30 dias
+        </h2>
+        {oldIssues.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nenhuma issue semanal aberta há mais de 30 dias.</p>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">
+              Se não cabem na reunião semanal, talvez sejam assunto do trimestre (RN-EXE-033).
+            </p>
+            <ul className="divide-y rounded-xl border">
+              {oldIssues.map((i) => (
+                <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
+                  <span className="flex flex-col">
+                    <Link href={`${base}/issues/${i.id}`} className="font-medium underline-offset-4 hover:underline">
+                      {i.title}
+                    </Link>
+                    <span className="text-sm text-muted-foreground">
+                      {i.teamName} · aberta há {i.ageDays} dias
+                    </span>
+                  </span>
+                  {i.canMove && <ToQuarterlyButton action={moveIssueAction.bind(null, org)} issueId={i.id} teamId={i.teamId} title={i.title} />}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </section>
     </div>

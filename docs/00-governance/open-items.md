@@ -13,6 +13,9 @@ As duas primeiras linhas abaixo destravam a E1; as demais podem ser resolvidas d
 | L-18 | Prazos de retenção (auditoria, eventos, dados de ex-colaboradores) | Jurídico | Políticas de retenção da E4 |
 | MT-02 | [Hipótese] em uso: o catálogo de métricas é lido por quem tem `metrics.value.read` ou `metrics.definition.manage` (a matriz não tem permissão de leitura de definições) | Gabrielle | Visibilidade do catálogo |
 | MT-03 | [Hipótese] em uso: `metric_definitions` ganhou `department_id` e `team_id`, que a matriz usa no escopo `department` de `metrics.definition.manage`, mas o dicionário da E2 não lista. Precisa entrar no dicionário antes das migrations | Gabrielle | Migration de `metric_definitions` |
+| EX-01 | [Hipótese] em uso: o motivo do descarte de uma issue é gravado em `issues.resolution` (o dicionário não tem coluna própria) e o motivo da reabertura fica só no evento e na auditoria | Gabrielle | Migration de `issues` |
+| EX-02 | [Hipótese] em uso: eventos `execution.issue.updated` e `execution.task.updated` para mudanças sem evento na spec (top 3, mover, status, dependências) | Gabrielle | Catálogo de eventos da E2 |
+| EX-03 | [Recomendação] em uso: a spec pede arrastar para ordenar o top 3; o protótipo usa uma lista de seleção por issue, acessível pelo teclado. Arrastar pode vir depois, sem tirar a seleção | Gabrielle | Tela 6 |
 
 **Próximos artefatos, na ordem (atualizado em 20/12/2026):**
 

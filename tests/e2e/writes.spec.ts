@@ -191,6 +191,74 @@ test.describe("Métricas e painel semanal: escritas", () => {
   });
 });
 
+test.describe("Issues e tarefas: escritas", () => {
+  test("HU-EXE-08 e RN-EXE-031/032: registra, disputa o top 3 e resolve com uma ação que vira tarefa", async ({ page }) => {
+    await enterAs(page, "Bianca");
+    await page.goto(`${EXEC}/issues`);
+    await page.getByRole("link", { name: "Registrar issue" }).click();
+    await page.getByRole("button", { name: "Registrar issue" }).click();
+    await expect(page.getByText("Use de 3 a 200 caracteres.")).toBeVisible();
+    await page.getByLabel("Título").fill("Planilha de leads de parceiros sem padrão de colunas");
+    await page.getByRole("button", { name: "Registrar issue" }).click();
+    await expect(page.getByRole("heading", { name: "Planilha de leads de parceiros sem padrão de colunas" })).toBeVisible();
+    await expect(page.getByText(/Issue registrada na lista semanal/)).toBeVisible();
+
+    // RN-EXE-031: a posição 1 já é de outra issue.
+    await page.getByLabel(/Posição no top 3 de/).selectOption("1");
+    await page.getByRole("button", { name: /Salvar posição de/ }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "RN-EXE-031" })).toContainText("Leads de evento chegam sem cargo");
+
+    // RN-EXE-032: resolução com uma ação.
+    await page.getByLabel("Resolução").fill("Vamos publicar um modelo único de planilha para os parceiros.");
+    await page.getByLabel("Ação 1").fill("Publicar o modelo de planilha para parceiros");
+    await page.getByLabel("Responsável").first().selectOption({ label: "Bianca Lemos" });
+    const due = page.getByLabel("Prazo").first();
+    await due.fill((await due.getAttribute("min"))!);
+    await page.getByRole("button", { name: "Resolver issue" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Issue resolvida. 1 tarefa(s) criada(s)." })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Publicar o modelo de planilha para parceiros" })).toBeVisible();
+  });
+
+  test("HU-EXE-12: conclui em um clique e reabre a tarefa criada pela issue", async ({ page }) => {
+    await enterAs(page, "Bianca");
+    await page.goto("/app/nuvem-agil/tarefas");
+    await page.getByRole("button", { name: "Concluir “Publicar o modelo de planilha para parceiros”" }).click();
+    const done = page.getByRole("region", { name: "Concluídas nos últimos 7 dias" });
+    await done.getByRole("link", { name: "Publicar o modelo de planilha para parceiros" }).click();
+    await expect(page.getByText("Concluída", { exact: true }).first()).toBeVisible();
+    await page.getByRole("button", { name: "Reabrir tarefa" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Tarefa reaberta." })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Começar" })).toBeVisible();
+  });
+
+  test("RN-EXE-052: nova tarefa não aceita prazo no passado", async ({ page }) => {
+    await enterAs(page, "Rafael");
+    await page.goto("/app/nuvem-agil/tarefas/nova");
+    await page.getByLabel("Título").fill("Revisar metas de reuniões da rampa");
+    await page.getByLabel("Responsável").selectOption({ label: "Bianca Lemos" });
+    await page.getByLabel("Prazo").fill("2020-01-02");
+    await page.getByRole("button", { name: "Criar tarefa" }).click();
+    await expect(page.getByText(/RN-EXE-052/).first()).toBeVisible();
+    const due = page.getByLabel("Prazo");
+    await due.fill((await due.getAttribute("min"))!);
+    await page.getByRole("button", { name: "Criar tarefa" }).click();
+    await expect(page.getByText("Tarefa criada para Bianca Lemos.")).toBeVisible();
+  });
+
+  test("botões de Minhas tarefas têm comportamento: cada Concluir tira a tarefa da lista aberta", async ({ page }) => {
+    await enterAs(page, "Rafael");
+    await page.goto("/app/nuvem-agil/tarefas");
+    const complete = page.getByRole("button", { name: /^Concluir “/ });
+    const total = await complete.count();
+    expect(total).toBeGreaterThan(0);
+    for (let left = total; left > 0; left--) {
+      await complete.first().click();
+      await expect(complete).toHaveCount(left - 1);
+    }
+    await expect(page.getByRole("heading", { name: "Tudo em dia" })).toBeVisible();
+  });
+});
+
 test.describe("Dados de demonstração", () => {
   test("reiniciar os dados volta ao estado inicial", async ({ page }) => {
     await enterAs(page, "Marina");
