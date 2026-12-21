@@ -26,11 +26,11 @@ function SheetContent({
 }: React.ComponentProps<typeof SheetPrimitive.Content> & { side?: "left" | "right" | "bottom" }) {
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Overlay data-slot="sheet-overlay" className="fixed inset-0 z-50 bg-black/40" />
+      <SheetPrimitive.Overlay data-slot="sheet-overlay" className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed z-50 flex flex-col gap-4 overflow-y-auto bg-background p-6 shadow-xl outline-none",
+          "fixed z-50 flex flex-col gap-4 overflow-y-auto bg-sidebar p-6 shadow-pop outline-none",
           side === "right" && "inset-y-0 right-0 h-full w-[85%] max-w-sm border-l",
           side === "left" && "inset-y-0 left-0 h-full w-[85%] max-w-sm border-r",
           side === "bottom" && "inset-x-0 bottom-0 max-h-[85vh] rounded-t-2xl border-t",
@@ -39,7 +39,7 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="absolute right-4 top-4 grid size-9 place-items-center rounded-full hover:bg-secondary">
+        <SheetPrimitive.Close className="absolute right-4 top-4 grid size-9 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground">
           <X className="size-5" aria-hidden />
           <span className="sr-only">Fechar</span>
         </SheetPrimitive.Close>

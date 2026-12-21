@@ -1,10 +1,10 @@
 "use client";
 
 import { useTransition } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Building2, Check, ChevronsUpDown, LogOut, Repeat, UserRound } from "lucide-react";
 
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { signOut } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,15 +30,15 @@ export function TopBar({
   const [pending, startTransition] = useTransition();
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-xl sm:px-6">
       <Link href={`/app/${current.slug}`} className="lg:hidden" aria-label="Command Center">
-        <Image src="/logo-hype.png" alt="" width={31} height={40} className="h-10 w-auto" />
+        <BrandLogo size="sm" />
       </Link>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="max-w-[60vw] justify-start gap-2 px-3" aria-label="Trocar de organização">
-            <Building2 aria-hidden />
+            <Building2 className="text-primary" aria-hidden />
             <span className="truncate">{current.name}</span>
             <ChevronsUpDown className="text-muted-foreground" aria-hidden />
           </Button>
@@ -64,8 +64,10 @@ export function TopBar({
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className="gap-2" aria-label={`Menu de ${user.name}`}>
-            <UserRound aria-hidden />
+          <Button variant="outline" size="sm" className="gap-2 rounded-full pl-1.5" aria-label={`Menu de ${user.name}`}>
+            <span className="grid size-6 place-items-center rounded-full bg-primary/15 text-primary">
+              <UserRound className="size-3.5" aria-hidden />
+            </span>
             <span className="hidden sm:inline">{user.name}</span>
           </Button>
         </DropdownMenuTrigger>

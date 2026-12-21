@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { TopBar } from "@/components/layout/top-bar";
@@ -15,10 +15,13 @@ export default async function OrganizationLayout({ children, params }: LayoutPro
 
   return (
     <div className="flex flex-1">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-y-auto border-r p-4 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-y-auto border-r bg-sidebar p-4 lg:flex">
         <Link href={`/app/${org.slug}`} className="flex items-center gap-3 px-2 pt-2" aria-label="Command Center">
-          <Image src="/logo-hype.png" alt="" width={31} height={40} className="h-10 w-auto" />
-          <span className="font-display text-base font-bold">Revenue OS</span>
+          <BrandLogo size="sm" />
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-base font-bold tracking-tight">Revenue OS</span>
+            <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Hype Consultorias</span>
+          </span>
         </Link>
         <SidebarNav org={org.slug} />
       </aside>

@@ -280,7 +280,7 @@ function BlockContent({ org, m, type, authz }: { org: string; m: Detail; type: D
             <li key={i.id} className="flex flex-col gap-3 rounded-2xl border p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <span className="flex items-start gap-3">
-                  {i.rank && <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground text-sm font-bold text-background">{i.rank}</span>}
+                  {i.rank && <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i.rank}</span>}
                   <span className="flex flex-col">
                     <Link href={`/app/${org}/execucao/issues/${i.id}`} className="font-semibold hover:underline">
                       {i.title}

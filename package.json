@@ -19,8 +19,8 @@
     "check": "npm run lint && npm run lint:terms && npm run check:permissions && npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
-    "@fontsource-variable/figtree": "^5.3.1",
-    "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.94.0",

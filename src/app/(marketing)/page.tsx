@@ -17,7 +17,7 @@ function HeroArt() {
       <span className="absolute left-0 top-0 size-28 rounded-full bg-sun sm:size-36" />
       <span className="absolute bottom-2 left-6 h-36 w-20 bg-leaf" />
       <span className="absolute right-0 top-1/2 size-24 bg-coral" />
-      <div className="absolute inset-x-6 top-12 flex flex-col gap-3 rounded-3xl border-2 border-foreground bg-background p-5 sm:inset-x-10 sm:top-16">
+      <div className="absolute inset-x-6 top-12 flex flex-col gap-3 rounded-3xl border border-border-strong bg-card p-5 sm:inset-x-10 sm:top-16">
         <p className="flex items-center gap-2 text-sm font-bold">
           <CalendarCheck className="size-4" /> Reunião semanal · indicadores
         </p>
@@ -47,7 +47,7 @@ export default function HomePage() {
             Para empresas de software com time pequeno
           </p>
           <h1 className="text-5xl font-bold leading-[1.02] sm:text-7xl">
-            Estratégia em execução, <span className="bg-[linear-gradient(transparent_62%,var(--brand-sun)_62%)]">toda semana.</span>
+            Estratégia em execução, <span className="text-gradient-brand">toda semana.</span>
           </h1>
           <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
             O Hype Revenue OS liga as prioridades do trimestre, os indicadores, a reunião semanal e o CRM. O número que

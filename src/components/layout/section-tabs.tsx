@@ -21,8 +21,10 @@ export function SectionTabs({ base, tabs, label = "Seções das configurações"
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-10 items-center rounded-full border px-4 text-sm font-semibold transition",
-                  active ? "border-foreground bg-foreground text-background" : "hover:border-foreground",
+                  "inline-flex h-10 items-center rounded-full border px-4 font-display text-sm font-medium transition",
+                  active
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "bg-secondary/60 text-muted-foreground hover:border-border-strong hover:text-foreground",
                 )}
               >
                 {tab.label}

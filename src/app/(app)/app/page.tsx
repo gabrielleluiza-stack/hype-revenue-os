@@ -25,7 +25,7 @@ export default async function OrganizationPickerPage() {
           <li key={org.slug}>
             <Link
               href={`/app/${org.slug}`}
-              className="flex items-center gap-4 rounded-2xl border p-5 transition hover:border-foreground"
+              className="flex items-center gap-4 rounded-2xl border p-5 transition hover:border-primary/50"
             >
               <Building2 className="size-6 shrink-0" aria-hidden />
               <span className="flex flex-1 flex-col">

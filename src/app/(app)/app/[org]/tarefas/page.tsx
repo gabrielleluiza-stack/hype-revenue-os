@@ -45,7 +45,7 @@ export default async function TarefasPage({ params, searchParams }: PageProps<"/
               aria-current={origin === o.value ? "page" : undefined}
               className={cn(
                 "rounded-full border-2 px-3 py-1 text-sm font-semibold",
-                origin === o.value ? "border-foreground bg-foreground text-background" : "hover:bg-secondary",
+                origin === o.value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-secondary",
               )}
             >
               {o.label}

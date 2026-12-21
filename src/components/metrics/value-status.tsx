@@ -17,25 +17,25 @@ export const VALUE_STATUS_STYLE: Record<
     label: "Na meta",
     icon: CircleCheck,
     text: "text-status-on-track",
-    cell: "bg-status-on-track/10 text-status-on-track",
+    cell: "bg-status-on-track/12 text-status-on-track",
   },
   at_risk: {
     label: "Atenção",
     icon: TriangleAlert,
     text: "text-status-at-risk",
-    cell: "bg-status-at-risk/10 text-status-at-risk",
+    cell: "bg-status-at-risk/12 text-status-at-risk",
   },
   off_track: {
     label: "Fora da meta",
     icon: CircleX,
     text: "text-status-off-track",
-    cell: "bg-status-off-track/10 text-status-off-track",
+    cell: "bg-status-off-track/12 text-status-off-track",
   },
   no_data: {
     label: "Sem valor",
     icon: CircleDashed,
     text: "text-status-no-data",
-    cell: "bg-muted text-status-no-data",
+    cell: "bg-secondary text-status-no-data",
   },
 };
 
@@ -57,7 +57,7 @@ export function ValueStatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex w-fit shrink-0 items-center gap-1 rounded-full border-2 border-current px-2.5 py-0.5 text-xs font-semibold",
+        "inline-flex w-fit shrink-0 items-center gap-1 rounded-full border border-current/30 bg-current/10 px-2.5 py-0.5 font-display text-xs font-medium",
         s.text,
         className,
       )}
