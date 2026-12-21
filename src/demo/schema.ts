@@ -515,6 +515,70 @@ export type MeetingIssueDiscussionRow = {
   discussed_at: string;
 };
 
+/* ---------- Objetivos e Plano Estratégico (dicionário E2, 3.1 e 3.5) ---------- */
+
+export type GoalType = "result" | "activity" | "quality" | "strategic";
+export type GoalStatus = "draft" | "active" | "achieved" | "not_achieved" | "canceled";
+
+export type GoalRow = {
+  id: string;
+  organization_id: string;
+  title: string;
+  description: string | null;
+  goal_type: GoalType;
+  /** FKc, sem ciclos, profundidade máxima 5. */
+  parent_goal_id: string | null;
+  owner_user_id: string;
+  department_id: string | null;
+  team_id: string | null;
+  metric_id: string | null;
+  starts_on: string;
+  ends_on: string;
+  /** Obrigatório se metric_id for nulo. */
+  success_criteria: string | null;
+  status: GoalStatus;
+  status_reason: string | null;
+  closed_at: string | null;
+  closed_by: string | null;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
+/** Conteúdo do Plano Estratégico: seções com nomes próprios do produto (D-11), todas opcionais. */
+export type StrategicPlanContent = {
+  values?: { name: string; description: string }[];
+  purpose?: string;
+  niche?: string;
+  long_term_goal?: { text: string; target_date?: string };
+  three_year_outlook?: { date?: string; revenue?: string; profit?: string; measures?: string; items?: string[] };
+  annual_plan?: { date?: string; revenue?: string; profit?: string; measures?: string; goal_ids?: string[] };
+  target_market?: string;
+  differentiators?: string[];
+};
+
+export type StrategicPlanRow = {
+  id: string;
+  organization_id: string;
+  draft: StrategicPlanContent;
+  published_version: number | null;
+  published_at: string | null;
+  published_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type StrategicPlanVersionRow = {
+  id: string;
+  organization_id: string;
+  plan_id: string;
+  version: number;
+  content: StrategicPlanContent;
+  published_by: string;
+  published_at: string;
+  change_note: string;
+};
+
 export type DemoDatabase = {
   organizations: OrganizationRow[];
   profiles: ProfileRow[];
@@ -549,4 +613,7 @@ export type DemoDatabase = {
   meeting_attendees: MeetingAttendeeRow[];
   meeting_announcements: MeetingAnnouncementRow[];
   meeting_issue_discussions: MeetingIssueDiscussionRow[];
+  goals: GoalRow[];
+  strategic_plans: StrategicPlanRow[];
+  strategic_plan_versions: StrategicPlanVersionRow[];
 };

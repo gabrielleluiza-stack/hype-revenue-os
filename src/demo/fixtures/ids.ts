@@ -29,6 +29,9 @@ const KINDS = {
   meeting: "24",
   meeting_announcement: "25",
   meeting_discussion: "26",
+  goal: "27",
+  strategic_plan: "28",
+  strategic_plan_version: "29",
 } as const;
 
 export type DemoIdKind = keyof typeof KINDS;
