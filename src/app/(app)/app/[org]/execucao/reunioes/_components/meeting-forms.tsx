@@ -107,7 +107,7 @@ export function BlockBar({
       ) : (
         <span
           aria-current={b.current ? "step" : undefined}
-          className={cn("inline-flex flex-col rounded-full border-2 px-4 py-2 text-sm font-semibold", b.current ? "border-foreground bg-foreground text-background" : "border-transparent bg-secondary")}
+          className={cn("inline-flex flex-col rounded-full border-2 px-4 py-2 text-sm font-semibold", b.current ? "border-primary bg-primary text-primary-foreground" : "border-transparent bg-secondary")}
         >
           <span>{b.label}</span>
           <span className="text-xs font-normal opacity-80">{b.minutes} min</span>

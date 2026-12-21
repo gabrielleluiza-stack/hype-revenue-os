@@ -20,7 +20,7 @@ export function BlockTimer({ startedAt, minutes }: { startedAt: string; minutes:
   }, []);
   if (now === null)
     return (
-      <div className="flex items-center gap-2 rounded-full border-2 border-foreground/20 px-3 py-1 text-sm font-semibold tabular-nums">
+      <div className="flex items-center gap-2 rounded-full border border-border-strong px-3 py-1 text-sm font-semibold tabular-nums">
         <Timer className="size-4" aria-hidden />
         --:-- de {minutes} min
       </div>

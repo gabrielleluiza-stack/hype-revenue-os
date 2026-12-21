@@ -40,7 +40,7 @@ export default async function ReunioesPage({ params, searchParams }: PageProps<"
                 <Link
                   href={`${base}?equipe=${t.id}`}
                   aria-current={t.id === data.team!.id ? "page" : undefined}
-                  className={cn("inline-flex rounded-full border-2 px-3 py-1 text-sm font-semibold", t.id === data.team!.id ? "border-foreground bg-foreground text-background" : "hover:bg-secondary")}
+                  className={cn("inline-flex rounded-full border-2 px-3 py-1 text-sm font-semibold", t.id === data.team!.id ? "border-primary bg-primary text-primary-foreground" : "hover:bg-secondary")}
                 >
                   {t.name}
                 </Link>
