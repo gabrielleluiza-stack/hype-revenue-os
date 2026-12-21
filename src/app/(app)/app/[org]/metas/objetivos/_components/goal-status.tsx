@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils";
 
 const STYLE: Record<GoalStatus, { label: string; icon: typeof CircleDot; className: string }> = {
   draft: { label: "Rascunho", icon: CircleDashed, className: "border-status-no-data text-status-no-data" },
-  active: { label: "Ativo", icon: CircleDot, className: "border-foreground" },
-  achieved: { label: "Atingido", icon: CircleCheck, className: "border-status-on-track bg-status-on-track text-white" },
-  not_achieved: { label: "Não atingido", icon: CircleX, className: "border-status-off-track bg-status-off-track text-white" },
+  active: { label: "Ativo", icon: CircleDot, className: "border-border-strong bg-secondary text-secondary-foreground" },
+  achieved: { label: "Atingido", icon: CircleCheck, className: "border-status-on-track bg-status-on-track text-background" },
+  not_achieved: { label: "Não atingido", icon: CircleX, className: "border-status-off-track bg-status-off-track text-background" },
   canceled: { label: "Cancelado", icon: CircleSlash, className: "border-status-no-data text-status-no-data" },
 };
 
@@ -17,7 +17,7 @@ const STYLE: Record<GoalStatus, { label: string; icon: typeof CircleDot; classNa
 export function GoalStatusBadge({ status, className }: { status: GoalStatus; className?: string }) {
   const s = STYLE[status];
   return (
-    <span className={cn("inline-flex w-fit shrink-0 items-center gap-1 rounded-full border-2 px-2.5 py-0.5 text-xs font-semibold", s.className, className)}>
+    <span className={cn("inline-flex w-fit shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 font-display text-xs font-medium", s.className, className)}>
       <s.icon className="size-3.5" aria-hidden />
       {s.label}
     </span>
