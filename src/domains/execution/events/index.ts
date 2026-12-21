@@ -14,6 +14,12 @@ export const EXECUTION_EVENTS = {
   meetingCompleted: "execution.meeting.completed",
   /** [Hipótese] série salva, reunião agendada ou cancelada, bloco, presença, avisos, notas e issue adiada. */
   meetingUpdated: "execution.meeting.updated",
+  goalStatusChanged: "execution.goal.status_changed",
+  /** [Hipótese] criação e edição de objetivos e vínculo de prioridades. */
+  goalUpdated: "execution.goal.updated",
+  planPublished: "execution.plan.published",
+  /** [Hipótese] rascunho do plano salvo. */
+  planDraftSaved: "execution.plan.draft_saved",
   taskAssigned: "execution.task.assigned",
   taskCompleted: "execution.task.completed",
   /** [Hipótese] demais transições, cancelamento, reabertura e dependências. */

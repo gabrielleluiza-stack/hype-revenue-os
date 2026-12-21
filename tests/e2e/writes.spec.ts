@@ -330,6 +330,62 @@ test.describe("Reunião semanal: escritas", () => {
   });
 });
 
+test.describe("Objetivos e Plano Estratégico: escritas", () => {
+  test("HU-EXE-13: desdobra um objetivo, não oferece descendente como pai (goal_cycle), fecha com motivo e reabre", async ({ page }) => {
+    await enterAs(page, "Marina");
+    await page.goto("/app/nuvem-agil/metas/objetivos");
+    await page.getByRole("link", { name: "Fechar 3 negócios por semana" }).click();
+    await page.getByRole("link", { name: "Desdobrar" }).click();
+    await expect(page.getByLabel("Objetivo pai")).toHaveValue(/[0-9a-f-]{36}/);
+    await page.getByLabel("Título").fill("Enviar 12 propostas por semana");
+    await page.getByLabel("Unidade").selectOption({ label: "Equipe: Fechamento" });
+    await page.getByLabel("Responsável").selectOption({ label: "Thiago Ferraz" });
+    await page.getByLabel("Critério de sucesso").fill("Doze propostas enviadas em cada semana do trimestre.");
+    await page.getByLabel(/Ativar já/).check();
+    await page.getByRole("button", { name: "Criar objetivo" }).click();
+    await expect(page.getByText("Objetivo criado.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Enviar 12 propostas por semana" })).toBeVisible();
+
+    // goal_cycle: o formulário nem oferece um descendente como pai (o comando recusa; ver testes unitários).
+    await page.goto("/app/nuvem-agil/metas/objetivos");
+    await page.getByRole("link", { name: "Chegar a R$ 125 mil de receita recorrente mensal" }).click();
+    await page.getByRole("link", { name: "Editar objetivo" }).click();
+    const parents = page.getByLabel("Objetivo pai").locator("option");
+    await expect(parents.filter({ hasText: "Ter o plano Enterprise com 5 clientes pagantes" })).toHaveCount(1);
+    await expect(parents.filter({ hasText: "Aceitar 60 leads por semana" })).toHaveCount(0);
+    await expect(parents.filter({ hasText: "Enviar 12 propostas por semana" })).toHaveCount(0);
+
+    await page.goto("/app/nuvem-agil/metas/objetivos");
+    await page.getByRole("link", { name: "Enviar 12 propostas por semana" }).click();
+    await page.getByLabel("Como fecha").selectOption({ label: "Cancelado" });
+    await page.getByLabel("Motivo", { exact: true }).fill("A meta de propostas entrou no painel da equipe.");
+    await page.getByRole("button", { name: "Fechar objetivo" }).click();
+    await expect(page.getByText("Objetivo fechado. O motivo ficou registrado.")).toBeVisible();
+    await expect(page.getByText(/A meta de propostas entrou no painel da equipe\./)).toBeVisible();
+    await page.getByLabel("Motivo para reabrir").fill("Voltamos a acompanhar pelo objetivo.");
+    await page.getByRole("button", { name: "Reabrir objetivo" }).click();
+    await expect(page.getByText("Objetivo reaberto.")).toBeVisible();
+  });
+
+  test("HU-EXE-14: salva o rascunho e publica a versão 3, que avisa o time e mantém a 2 no histórico", async ({ page }) => {
+    await enterAs(page, "Marina");
+    await page.goto("/app/nuvem-agil/execucao/plano/rascunho");
+    await page.getByLabel("Propósito").fill("Dar previsibilidade às vendas de empresas de software.");
+    await page.getByRole("button", { name: "Salvar rascunho" }).click();
+    await expect(page.getByText("Rascunho salvo. A versão publicada não mudou.")).toBeVisible();
+    await page.getByRole("button", { name: "Publicar versão 3" }).click();
+    await expect(page.getByText(/Escreva a nota de mudança/)).toBeVisible();
+    await page.getByLabel("Nota de mudança").fill("Propósito reescrito depois do planejamento.");
+    await page.getByRole("button", { name: "Publicar versão 3" }).click();
+    await expect(page.getByText("Versão 3 publicada. Todos os membros foram avisados.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Plano Estratégico · versão 3" })).toBeVisible();
+    await expect(page.getByText("Dar previsibilidade às vendas de empresas de software.")).toBeVisible();
+    const history = page.getByRole("region", { name: "Histórico de versões" });
+    await expect(history.getByRole("link", { name: "Versão 3 (vigente)" })).toBeVisible();
+    await expect(history.getByRole("link", { name: "Versão 2", exact: true })).toBeVisible();
+  });
+});
+
 test.describe("Dados de demonstração", () => {
   test("reiniciar os dados volta ao estado inicial", async ({ page }) => {
     await enterAs(page, "Marina");

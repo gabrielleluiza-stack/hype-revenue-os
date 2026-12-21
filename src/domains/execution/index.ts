@@ -8,14 +8,20 @@ import { addMilestone, closePriority, createPriority, reopenPriority, toggleMile
 import { createIssue, dropIssue, moveIssue, reopenIssue, resolveIssue, setIssueRank } from "./commands/issues";
 import { addAnnouncement, cancelMeeting, carryOverIssue, convertAnnouncement, endMeeting, rateMeeting, saveSeries, setAttendance, setMeetingBlock, startMeeting } from "./commands/meetings";
 import { addDependency, cancelTask, changeTaskStatus, createTask, removeDependency, reopenTask } from "./commands/tasks";
+import { activateGoal, closeGoal, linkPriority, reopenGoal, saveGoal } from "./commands/goals";
+import { publishPlan, savePlanDraft } from "./commands/plan";
 import { getExecutionStore } from "./infra";
 import { issueDetail, issueFormOptions, issuesBoard, myTasks, oldWeeklyIssues, taskDetail, taskFormOptions } from "./queries/work";
 import { meetingDetail, meetingsHome, seriesForm } from "./queries/meetings";
+import { commandCenter } from "./queries/command-center";
+import { goalDetail, goalFormOptions, goalsTree } from "./queries/goals";
+import { planCompare, planEditor, planView } from "./queries/plan";
 import { cycleOverview, planningOverview, priorityDetail, priorityFormOptions } from "./queries/priorities";
 import type { ExecutionTables } from "./types";
 
 export * from "./types";
 export { EXECUTION_EVENTS } from "./events";
+export type { GoalNode } from "./queries/goals";
 
 /** Leituras da Execução (E2). */
 export const executionQueries = {
@@ -33,6 +39,13 @@ export const executionQueries = {
   meetingsHome: (ctx: AuthzContext, opts?: { teamId?: string }) => meetingsHome(getExecutionStore().read(), ctx, opts),
   seriesForm: (ctx: AuthzContext, opts?: { seriesId?: string; teamId?: string }) => seriesForm(getExecutionStore().read(), ctx, opts),
   meeting: (ctx: AuthzContext, id: string) => meetingDetail(getExecutionStore().read(), ctx, id),
+  goalsTree: (ctx: AuthzContext) => goalsTree(getExecutionStore().read(), ctx),
+  goal: (ctx: AuthzContext, id: string) => goalDetail(getExecutionStore().read(), ctx, id),
+  goalFormOptions: (ctx: AuthzContext, opts?: { goalId?: string; parentId?: string }) => goalFormOptions(getExecutionStore().read(), ctx, opts),
+  plan: (ctx: AuthzContext, opts?: { version?: number }) => planView(getExecutionStore().read(), ctx, opts),
+  planEditor: (ctx: AuthzContext) => planEditor(getExecutionStore().read(), ctx),
+  planCompare: (ctx: AuthzContext, from: number, to: number | "draft") => planCompare(getExecutionStore().read(), ctx, from, to),
+  commandCenter: (ctx: AuthzContext) => commandCenter(getExecutionStore().read(), ctx),
 };
 
 const bind =
@@ -72,4 +85,11 @@ export const executionCommands = {
   rateMeeting: bind(rateMeeting),
   endMeeting: bind(endMeeting),
   cancelMeeting: bind(cancelMeeting),
+  saveGoal: bind(saveGoal),
+  activateGoal: bind(activateGoal),
+  closeGoal: bind(closeGoal),
+  reopenGoal: bind(reopenGoal),
+  linkPriority: bind(linkPriority),
+  savePlanDraft: bind(savePlanDraft),
+  publishPlan: bind(publishPlan),
 };

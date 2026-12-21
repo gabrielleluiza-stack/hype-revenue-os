@@ -1,7 +1,7 @@
-import type { DemoDatabase, IssueHorizon, IssueStatus, MeetingAnnouncementKind, MeetingAttendance, MeetingBlock, MeetingBlockType, MeetingIssueOutcome, MeetingStatus, PriorityLevel, PriorityStatus, TaskOrigin, TaskPriority, TaskStatus } from "@/demo/schema";
+import type { DemoDatabase, GoalStatus, GoalType, IssueHorizon, IssueStatus, MeetingAnnouncementKind, MeetingAttendance, MeetingBlock, MeetingBlockType, MeetingIssueOutcome, MeetingStatus, PriorityLevel, PriorityStatus, TaskOrigin, TaskPriority, TaskStatus } from "@/demo/schema";
 
 export type { CommandResult } from "@/core/commands";
-export type { CycleStatus, IssueHorizon, IssueStatus, MeetingAnnouncementKind, MeetingAttendance, MeetingBlock, MeetingBlockType, MeetingIssueOutcome, MeetingStatus, PriorityLevel, PriorityStatus, TaskOrigin, TaskPriority, TaskStatus } from "@/demo/schema";
+export type { CycleStatus, GoalStatus, GoalType, StrategicPlanContent, IssueHorizon, IssueStatus, MeetingAnnouncementKind, MeetingAttendance, MeetingBlock, MeetingBlockType, MeetingIssueOutcome, MeetingStatus, PriorityLevel, PriorityStatus, TaskOrigin, TaskPriority, TaskStatus } from "@/demo/schema";
 
 /** Tabelas que o domínio de execução lê e escreve (dicionário E2 e as da Fundação que ele consulta). */
 export type ExecutionTables = Pick<
@@ -27,6 +27,10 @@ export type ExecutionTables = Pick<
   | "meeting_attendees"
   | "meeting_announcements"
   | "meeting_issue_discussions"
+  | "goals"
+  | "metric_definitions"
+  | "strategic_plans"
+  | "strategic_plan_versions"
   | "audit_log"
   | "outbox_events"
 >;
@@ -167,3 +171,34 @@ export const MEETING_STALE_HOURS = 4;
 export const RATING_COMMENT_BELOW = 8;
 /** RN-EXE-048: a próxima reunião da série nasce até 7 dias antes da data. */
 export const MEETING_LEAD_DAYS = 7;
+
+/* ---------- Objetivos (HU-EXE-13) ---------- */
+
+export const GOAL_TYPE_LABEL: Record<GoalType, string> = { result: "Resultado", activity: "Atividade", quality: "Qualidade", strategic: "Estratégico" };
+export const GOAL_STATUS_LABEL: Record<GoalStatus, string> = {
+  draft: "Rascunho",
+  active: "Ativo",
+  achieved: "Atingido",
+  not_achieved: "Não atingido",
+  canceled: "Cancelado",
+};
+/** Dicionário E2: profundidade máxima da árvore de objetivos. */
+export const MAX_GOAL_DEPTH = 5;
+
+/* ---------- Plano Estratégico (HU-EXE-14) ---------- */
+
+/** Seções na ordem e com os rótulos do produto (D-11, RN-EXE-062). Os exemplos são escritos pela Hype. */
+export const PLAN_SECTIONS = [
+  { key: "purpose", label: "Propósito", example: "Ajudar empresas de software a vender com previsibilidade, sem depender de heróis." },
+  { key: "values", label: "Valores", example: "Uma linha por valor, no formato “Nome: o que significa na prática”. Ex.: Cliente no centro: decidimos olhando o uso real do produto." },
+  { key: "niche", label: "Foco de mercado", example: "Empresas de software B2B entre 20 e 200 pessoas, com venda consultiva." },
+  { key: "long_term_goal", label: "Meta de longo prazo", example: "Ser a plataforma de gestão comercial mais usada por empresas de software no Brasil até 2035." },
+  { key: "three_year_outlook", label: "Retrato em 3 anos", example: "Data, receita, lucro, medidas e até 15 frases sobre como a empresa estará." },
+  { key: "annual_plan", label: "Plano do ano", example: "Data, receita, lucro, medidas e os objetivos do ano." },
+  { key: "target_market", label: "Público-alvo", example: "Diretores comerciais e fundadores que ainda acompanham as vendas em planilha." },
+  { key: "differentiators", label: "Diferenciais", example: "Até 5, um por linha. Ex.: Implantação em duas semanas, com acompanhamento da Hype." },
+] as const;
+export type PlanSectionKey = (typeof PLAN_SECTIONS)[number]["key"];
+export const MAX_PLAN_VALUES = 7;
+export const MAX_PLAN_ITEMS = 15;
+export const MAX_PLAN_DIFFERENTIATORS = 5;

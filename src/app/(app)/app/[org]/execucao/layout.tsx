@@ -11,6 +11,7 @@ export default async function ExecucaoLayout({ children, params }: LayoutProps<"
     { href: "issues", label: "Issues" },
     { href: "reunioes", label: "Reuniões" },
     { href: "planejamento", label: "Planejamento trimestral" },
+    { href: "plano", label: "Plano Estratégico" },
   ];
   return (
     <div className="flex flex-col gap-6">
