@@ -79,9 +79,9 @@ export async function assignRoleAction(slug: string, _prev: ActionState, formDat
 
 /** Volta aos dados fictícios iniciais. Só existe no modo demonstração. */
 export async function resetDemoDataAction(slug: string): Promise<void> {
-  await requireOrgContext(slug);
+  const { user } = await requireOrgContext(slug);
   if (config.dataSource !== "demo") throw new Error("Só existe no modo demonstração.");
-  resetDemoDb();
+  resetDemoDb(user.sandbox);
   revalidatePath("/app", "layout");
   redirect(`${settings(slug)}/dados-demo?reiniciado=1`);
 }

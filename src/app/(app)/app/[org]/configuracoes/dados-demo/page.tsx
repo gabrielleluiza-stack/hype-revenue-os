@@ -12,9 +12,9 @@ export const metadata: Metadata = { title: "Dados de demonstração" };
 export default async function DadosDemoPage({ params, searchParams }: PageProps<"/app/[org]/configuracoes/dados-demo">) {
   const { org } = await params;
   const { reiniciado } = await searchParams;
-  const { organization } = await requireOrgContext(org);
-  const db = readDemoDb();
-  const info = demoStoreInfo();
+  const { organization, user } = await requireOrgContext(org);
+  const db = readDemoDb(user.sandbox);
+  const info = demoStoreInfo(user.sandbox);
   const mine = <T extends { organization_id: string | null }>(rows: readonly T[]) =>
     rows.filter((r) => r.organization_id === organization.id).length;
 
@@ -37,11 +37,21 @@ export default async function DadosDemoPage({ params, searchParams }: PageProps<
             Onde ficam os dados
           </h2>
         </div>
-        <p className="text-sm">
-          Os dados são fictícios e ficam só neste computador, num arquivo fora do Git. Não há banco de dados, backup,
-          isolamento por RLS nem login: é uma demonstração. O banco real (Supabase) chega numa etapa própria.
-        </p>
-        <p className="break-all rounded-xl bg-secondary px-4 py-3 font-mono text-xs">{info.path}</p>
+        {info.path ? (
+          <>
+            <p className="text-sm">
+              Os dados são fictícios e ficam só neste computador, num arquivo fora do Git. Não há banco de dados, backup,
+              isolamento por RLS nem login: é uma demonstração. O banco real (Supabase) chega numa etapa própria.
+            </p>
+            <p className="break-all rounded-xl bg-secondary px-4 py-3 font-mono text-xs">{info.path}</p>
+          </>
+        ) : (
+          <p className="text-sm">
+            Demonstração hospedada: os dados são fictícios e esta é uma cópia só sua, guardada na memória do servidor.
+            Ela some quando o servidor reinicia ou depois de 2 horas sem uso. Não há banco de dados, backup nem login.
+            Não digite dados reais.
+          </p>
+        )}
         <p className="text-sm text-muted-foreground">
           {info.savedAt
             ? `Última alteração salva em ${new Date(info.savedAt).toLocaleString("pt-BR")}.`
@@ -53,10 +63,12 @@ export default async function DadosDemoPage({ params, searchParams }: PageProps<
           </p>
         )}
         <ResetDemoButton action={resetDemoDataAction.bind(null, org)} />
-        <p className="flex items-start gap-2 text-sm text-muted-foreground">
-          <Terminal className="mt-0.5 size-4 shrink-0" aria-hidden />
-          No terminal, o mesmo efeito: <code className="font-mono">npm run demo:reset</code>
-        </p>
+        {info.path && (
+          <p className="flex items-start gap-2 text-sm text-muted-foreground">
+            <Terminal className="mt-0.5 size-4 shrink-0" aria-hidden />
+            No terminal, o mesmo efeito: <code className="font-mono">npm run demo:reset</code>
+          </p>
+        )}
       </section>
       <section aria-labelledby="titulo-contagem" className="flex flex-col gap-4 rounded-2xl border p-6">
         <h2 id="titulo-contagem" className="text-xl font-bold">

@@ -17,18 +17,18 @@ export { ORG_EVENTS } from "./events";
 
 /** Leituras do domínio org (pessoas, departamentos, equipes, papéis). */
 export const orgQueries = {
-  directory: (ctx: AuthzContext) => listDirectory(getOrgStore().read(), ctx),
-  person: (ctx: AuthzContext, personId: string) => getPerson(getOrgStore().read(), ctx, personId),
-  personFormOptions: (ctx: AuthzContext) => personFormOptions(getOrgStore().read(), ctx),
-  structure: (ctx: AuthzContext) => listStructure(getOrgStore().read(), ctx),
-  roles: (ctx: AuthzContext) => listRoles(getOrgStore().read(), ctx),
-  members: (ctx: AuthzContext) => listMembers(getOrgStore().read(), ctx),
-  audit: (ctx: AuthzContext) => listAudit(getOrgStore().read(), ctx),
+  directory: (ctx: AuthzContext) => listDirectory(getOrgStore(ctx).read(), ctx),
+  person: (ctx: AuthzContext, personId: string) => getPerson(getOrgStore(ctx).read(), ctx, personId),
+  personFormOptions: (ctx: AuthzContext) => personFormOptions(getOrgStore(ctx).read(), ctx),
+  structure: (ctx: AuthzContext) => listStructure(getOrgStore(ctx).read(), ctx),
+  roles: (ctx: AuthzContext) => listRoles(getOrgStore(ctx).read(), ctx),
+  members: (ctx: AuthzContext) => listMembers(getOrgStore(ctx).read(), ctx),
+  audit: (ctx: AuthzContext) => listAudit(getOrgStore(ctx).read(), ctx),
 };
 
 type Command = (tx: OrgTables, ctx: AuthzContext, input: unknown) => { id: string };
 const bind = (command: Command) => (ctx: AuthzContext, input: unknown) =>
-  run(() => getOrgStore().transaction((tx) => command(tx, ctx, input)));
+  run(() => getOrgStore(ctx).transaction((tx) => command(tx, ctx, input)));
 
 /** Comandos do domínio org: validam, autorizam, gravam a mudança com auditoria e evento. */
 export const orgCommands = {

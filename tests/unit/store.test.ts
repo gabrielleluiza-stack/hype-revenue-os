@@ -39,3 +39,42 @@ describe("armazenamento de demonstração", () => {
     expect(readDemoDb().org_people).toHaveLength(before);
   });
 });
+
+describe("demonstração hospedada (D-19)", () => {
+  const tinySeed = () => ({ org_people: [{ id: "p1" }, { id: "p2" }] }) as never;
+
+  it("D-19: cada visitante tem a própria cópia; o que um muda o outro não vê", async () => {
+    const { createMemoryStore } = await import("@/demo/store");
+    const mem = createMemoryStore({ maxSandboxes: 10, idleMs: 60_000 }, tinySeed);
+    mem.write("a", (db) => db.org_people.pop());
+    expect(mem.read("a").org_people).toHaveLength(1);
+    expect(mem.read("b").org_people).toHaveLength(2);
+    expect(mem.read(null).org_people).toHaveLength(2);
+    expect(mem.info("a").savedAt).not.toBeNull();
+    expect(mem.info("b").savedAt).toBeNull();
+    mem.reset("a");
+    expect(mem.read("a").org_people).toHaveLength(2);
+  });
+
+  it("D-19: sem cópia de visitante não se grava nada, e uma escrita que falha não muda a cópia", async () => {
+    const { createMemoryStore } = await import("@/demo/store");
+    const mem = createMemoryStore({ maxSandboxes: 10, idleMs: 60_000 }, tinySeed);
+    expect(() => mem.write(null, (db) => db.org_people.pop())).toThrow(/Entre na demonstração/);
+    expect(() =>
+      mem.write("a", (db) => {
+        db.org_people.pop();
+        throw new Error("falhou");
+      }),
+    ).toThrow("falhou");
+    expect(mem.read("a").org_people).toHaveLength(2);
+  });
+
+  it("D-19: a memória tem limite: as cópias mais antigas são descartadas", async () => {
+    const { createMemoryStore } = await import("@/demo/store");
+    const mem = createMemoryStore({ maxSandboxes: 2, idleMs: 60_000 }, tinySeed);
+    for (const id of ["a", "b", "c"]) mem.write(id, (db) => db.org_people.pop());
+    expect(mem.size()).toBe(2);
+    expect(mem.read("a").org_people).toHaveLength(2);
+    expect(mem.read("c").org_people).toHaveLength(1);
+  });
+});

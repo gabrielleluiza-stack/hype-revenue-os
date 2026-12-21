@@ -14,7 +14,7 @@ const STATUS: Record<string, string> = { trial: "Em avaliação", active: "Ativa
 export default async function OrganizacaoPage({ params }: PageProps<"/app/[org]/configuracoes">) {
   const { org } = await params;
   const { organization, roleNames, user } = await requireOrgContext(org);
-  const row = readDemoDb().organizations.find((o) => o.id === organization.id)!;
+  const row = readDemoDb(user.sandbox).organizations.find((o) => o.id === organization.id)!;
 
   const facts = [
     ["Nome", row.name],
