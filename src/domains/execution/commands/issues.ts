@@ -1,12 +1,14 @@
 import { z } from "zod";
 
+import { addDays, localDate } from "@/core/calendar";
 import { DomainError, optionalId, parseInput, record, requirePermission } from "@/core/commands";
 import { activeMembership, authorize, type AuthzContext } from "@/core/authorization";
 import type { IssueRow } from "@/demo/schema";
 
 import { EXECUTION_EVENTS } from "../events";
 import { issueRef } from "../queries/work-shared";
-import { RESOLUTION_TASK_SLOTS, type ExecutionTables } from "../types";
+import { MEETING_TASK_DEFAULT_DAYS, RESOLUTION_TASK_SLOTS, type ExecutionTables } from "../types";
+import { loadLiveMeeting, recordDiscussion } from "./meeting-shared";
 import { createTaskRow, createTaskSchema } from "./tasks";
 
 const invalid = (fields: Record<string, string>) => new DomainError("Confira os campos destacados.", fields);
@@ -19,6 +21,8 @@ export const createIssueSchema = z.object({
   horizon: z.enum(["weekly", "quarterly"]).default("weekly"),
   owner_user_id: z.preprocess(optionalId, z.uuid().optional()),
   priority_id: z.preprocess(optionalId, z.uuid().optional()),
+  /** Registrada durante a reunião (painel lateral da tela 5): origem `meeting`. */
+  meeting_id: z.preprocess(optionalId, z.uuid().optional()),
 });
 
 /** HU-EXE-08. Registra uma issue na lista de uma equipe (RN-EXE-030). Pode vir de uma prioridade fora do rumo (RN-EXE-024). */
@@ -30,6 +34,7 @@ export function createIssue(tx: ExecutionTables, ctx: AuthzContext, input: unkno
   if (!authorize(ctx, "execution.issue.create", { teamId: v.team_id, ownerUserIds: [ctx.userId] })) throw invalid({ team_id: "Seu papel não registra issues nesta equipe." });
   if (v.owner_user_id && !activeMembership(tx, org, v.owner_user_id, now)) throw invalid({ owner_user_id: "Escolha um membro ativo." });
   if (v.priority_id && !tx.priorities.some((p) => p.id === v.priority_id && p.organization_id === org)) throw invalid({ priority_id: "Prioridade não encontrada." });
+  if (v.meeting_id) loadLiveMeeting(tx, ctx, v.meeting_id, v.team_id);
 
   const stamp = now.toISOString();
   const row: IssueRow = {
@@ -41,7 +46,7 @@ export function createIssue(tx: ExecutionTables, ctx: AuthzContext, input: unkno
     description: v.description ?? null,
     raised_by: ctx.userId,
     owner_user_id: v.owner_user_id ?? null,
-    source: v.priority_id ? "priority" : "manual",
+    source: v.priority_id ? "priority" : v.meeting_id ? "meeting" : "manual",
     priority_id: v.priority_id ?? null,
     metric_id: null,
     goal_id: null,
@@ -94,6 +99,8 @@ export function setIssueRank(tx: ExecutionTables, ctx: AuthzContext, input: unkn
 
 export const resolveSchema = z.object({
   issue_id: z.uuid(),
+  /** Resolvida na reunião (HU-EXE-10): tarefas com `meeting_id` e prazo padrão de 7 dias (RN-EXE-043). */
+  meeting_id: z.preprocess(optionalId, z.uuid().optional()),
   resolution: z.string("Escreva a resolução.").trim().min(10, "Escreva a resolução em 10 a 2.000 caracteres.").max(2000, "Escreva a resolução em 10 a 2.000 caracteres."),
 })
   // Campos das ações: task_<n>_title, task_<n>_assignee_user_id e task_<n>_due_on, n de 1 a RESOLUTION_TASK_SLOTS.
@@ -108,6 +115,9 @@ export function resolveIssue(tx: ExecutionTables, ctx: AuthzContext, input: unkn
   const parsedInput = parseInput(resolveSchema, input);
   const v = parsedInput as Record<string, string | undefined>;
   const i = loadIssue(tx, ctx, parsedInput.issue_id, { open: true });
+  const meeting = parsedInput.meeting_id ? loadLiveMeeting(tx, ctx, parsedInput.meeting_id, i.team_id) : null;
+  const tz = tx.organizations.find((o) => o.id === ctx.organizationId)!.timezone;
+  const defaultDue = addDays(localDate(now, tz), MEETING_TASK_DEFAULT_DAYS);
 
   let tasks = 0;
   for (let n = 1; n <= RESOLUTION_TASK_SLOTS; n++) {
@@ -116,27 +126,31 @@ export function resolveIssue(tx: ExecutionTables, ctx: AuthzContext, input: unkn
     const assignee = v[`${prefix}assignee_user_id`];
     const due = v[`${prefix}due_on`];
     if (!title && !assignee && !due) continue;
-    const parsed = createTaskSchema.safeParse({ title, assignee_user_id: assignee, due_on: due, team_id: i.team_id, issue_id: i.id });
+    const parsed = createTaskSchema.safeParse({ title, assignee_user_id: assignee, due_on: due ?? (meeting ? defaultDue : undefined), team_id: i.team_id, issue_id: i.id });
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       throw invalid({ [`${prefix}${String(issue.path[0] ?? "title")}`]: issue.message });
     }
-    createTaskRow(tx, ctx, parsed.data, { type: "issue", ref: i.id }, now, prefix);
+    // RN-EXE-032: origem `meeting` quando resolvida em reunião, senão `issue`.
+    createTaskRow(tx, ctx, parsed.data, meeting ? { type: "meeting", ref: meeting.id, meetingId: meeting.id } : { type: "issue", ref: i.id }, now, prefix);
     tasks++;
   }
 
   const before = { ...i };
   const stamp = now.toISOString();
-  Object.assign(i, { status: "resolved", resolution: parsedInput.resolution, rank: null, resolved_at: stamp, resolved_by: ctx.userId, updated_at: stamp });
-  record(tx, ctx, { action: "update", table: "issues", id: i.id, before, after: { ...i }, event: EXECUTION_EVENTS.issueResolved, aggregate: "issues", payload: { issue_id: i.id, tasks_created: tasks } }, now);
+  Object.assign(i, { status: "resolved", resolution: parsedInput.resolution, rank: null, resolved_at: stamp, resolved_by: ctx.userId, resolved_in_meeting_id: meeting?.id ?? null, updated_at: stamp });
+  if (meeting) recordDiscussion(tx, meeting, i.id, "resolved", now);
+  record(tx, ctx, { action: "update", table: "issues", id: i.id, before, after: { ...i }, event: EXECUTION_EVENTS.issueResolved, aggregate: "issues", payload: { issue_id: i.id, tasks_created: tasks, meeting_id: meeting?.id ?? null } }, now);
   return { id: i.id, tasks };
 }
 
 /** Descarta a issue com motivo; limpa `rank`. [Hipótese] o motivo fica em `resolution`, que o dicionário só exige em `resolved`. */
 export function dropIssue(tx: ExecutionTables, ctx: AuthzContext, input: unknown, now = new Date()): { id: string } {
   requirePermission(ctx, "execution.issue.resolve");
-  const v = parseInput(z.object({ issue_id: z.uuid(), reason }), input);
+  const v = parseInput(z.object({ issue_id: z.uuid(), reason, meeting_id: z.preprocess(optionalId, z.uuid().optional()) }), input);
   const i = loadIssue(tx, ctx, v.issue_id, { open: true });
+  const meeting = v.meeting_id ? loadLiveMeeting(tx, ctx, v.meeting_id, i.team_id) : null;
+  if (meeting) recordDiscussion(tx, meeting, i.id, "dropped", now);
   const before = { ...i };
   const stamp = now.toISOString();
   Object.assign(i, { status: "dropped", resolution: v.reason, rank: null, resolved_at: stamp, resolved_by: ctx.userId, updated_at: stamp });

@@ -259,6 +259,77 @@ test.describe("Issues e tarefas: escritas", () => {
   });
 });
 
+test.describe("Reunião semanal: escritas", () => {
+  test("HU-EXE-09: blocos que não fecham com a duração dão erro; ajustados, a série é salva com a próxima reunião", async ({ page }) => {
+    await enterAs(page, "Rafael");
+    await page.goto(`${EXEC}/reunioes`);
+    await page.getByRole("link", { name: "Nova série" }).click();
+    await page.getByLabel("Nome").fill("Revisão de propostas");
+    await page.getByLabel("Equipe").selectOption({ label: "Fechamento" });
+    await page.getByLabel("Quem facilita").selectOption({ label: "Rafael Tavares" });
+    await page.getByLabel("Issues", { exact: true }).fill("40");
+    await expect(page.getByText("Os blocos somam 85 de 90 minutos.")).toBeVisible();
+    await page.getByRole("button", { name: "Salvar série" }).click();
+    await expect(page.getByText(/somam 85 minutos; a reunião tem 90/)).toBeVisible();
+    await page.getByLabel("Issues", { exact: true }).fill("45");
+    await page.getByRole("button", { name: "Salvar série" }).click();
+    await expect(page.getByText("Série salva. A próxima reunião já está agendada.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Revisão de propostas" })).toBeVisible();
+  });
+
+  test("HU-EXE-10 e HU-EXE-11: conduz, resolve com tarefa, adia, recebe notas e encerra com ata", async ({ browser }) => {
+    const page = await browser.newPage();
+    await enterAs(page, "Rafael");
+    await page.goto(`${EXEC}/reunioes`);
+    await page.getByRole("link", { name: "Pré-vendas", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Reuniões · Pré-vendas" })).toBeVisible();
+    await page.getByRole("link", { name: /^Próxima:/ }).click();
+    await page.getByRole("button", { name: "Iniciar reunião" }).click();
+    await expect(page.getByText(/Reunião iniciada/)).toBeVisible();
+    const url = page.url().split("?")[0];
+
+    // Quem participa acompanha o bloco atual sem recarregar (atualização a cada 2 segundos no modo demonstração).
+    const member = await browser.newPage();
+    await enterAs(member, "Bianca");
+    await member.goto(url);
+    await expect(member.getByText("Agora: Abertura")).toBeVisible();
+
+    await page.getByRole("button", { name: /^Issues/ }).click();
+    await expect(page.getByText("Agora: Issues")).toBeVisible();
+    await expect(member.getByText("Agora: Issues")).toBeVisible({ timeout: 6000 });
+
+    await page.getByText("Resolver “Leads de evento chegam sem cargo e sem tamanho da empresa”").click();
+    await page.getByLabel("Resolução").first().fill("O time de eventos passa a exigir cargo e porte no formulário.");
+    await page.getByLabel("Tarefa 1 (opcional)").first().fill("Pedir os campos obrigatórios ao time de eventos");
+    await page.getByLabel("Responsável da tarefa 1").first().selectOption({ label: "Bianca Lemos" });
+    await page.getByRole("button", { name: "Resolver issue" }).first().click();
+    const resolved = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: "Leads de evento chegam sem cargo e sem tamanho da empresa" }) });
+    await expect(resolved.getByText("Resolvida", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Deixar “Taxa de resposta dos e-mails frios caiu para 2%” para a próxima reunião" }).click();
+    const carried = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: "Taxa de resposta dos e-mails frios caiu para 2%" }) });
+    await expect(carried.getByText("Fica para a próxima", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: /^Fechamento/ }).click();
+    await expect(page.getByText("Agora: Fechamento")).toBeVisible();
+    await member.goto(url);
+    await member.getByLabel("Sua nota para a reunião (1 a 10)").selectOption("9");
+    await member.getByRole("button", { name: "Registrar nota" }).click();
+    await expect(member.getByText("Nota registrada.")).toBeVisible();
+
+    await page.getByLabel("Sua nota para a reunião (1 a 10)").selectOption("8");
+    await page.getByRole("button", { name: "Registrar nota" }).click();
+    await expect(page.getByText("Nota registrada.")).toBeVisible();
+    await page.getByRole("button", { name: "Encerrar reunião" }).click();
+    await expect(page.getByText(/Reunião encerrada/)).toBeVisible();
+    await expect(page.getByText(/Nota média 8,5 \(2 de 3 presentes votaram\)/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Pedir os campos obrigatórios ao time de eventos" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Taxa de resposta dos e-mails frios caiu para 2%" })).toBeVisible();
+    await member.close();
+    await page.close();
+  });
+});
+
 test.describe("Dados de demonstração", () => {
   test("reiniciar os dados volta ao estado inicial", async ({ page }) => {
     await enterAs(page, "Marina");
