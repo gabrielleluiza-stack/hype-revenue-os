@@ -440,6 +440,80 @@ export type NotificationRow = {
   created_at: string;
 };
 
+export type MeetingBlockType = "opening" | "indicators" | "priorities" | "announcements" | "tasks_review" | "issues" | "closing";
+/** Bloco da pauta. `started_at` só existe na cópia da reunião: marca quando o bloco começou (cronômetro, RN-EXE-042). */
+export type MeetingBlock = { type: MeetingBlockType; label: string; minutes: number; started_at?: string | null };
+
+export type MeetingSeriesRow = {
+  id: string;
+  organization_id: string;
+  team_id: string;
+  name: string;
+  /** 1 = segunda ... 7 = domingo (ISO). */
+  weekday: number;
+  /** "HH:MM", no fuso da organização. */
+  start_time: string;
+  duration_minutes: number;
+  facilitator_user_id: string;
+  note_taker_user_id: string | null;
+  agenda_template: MeetingBlock[];
+  archived_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MeetingStatus = "scheduled" | "in_progress" | "completed" | "canceled";
+
+export type MeetingRow = {
+  id: string;
+  organization_id: string;
+  series_id: string | null;
+  team_id: string;
+  scheduled_for: string;
+  status: MeetingStatus;
+  facilitator_user_id: string;
+  agenda: MeetingBlock[];
+  current_block: number | null;
+  started_at: string | null;
+  ended_at: string | null;
+  notes: string | null;
+  average_rating: number | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MeetingAttendance = "present" | "absent" | "excused";
+export type MeetingAttendeeRow = {
+  organization_id: string;
+  meeting_id: string;
+  user_id: string;
+  attendance: MeetingAttendance;
+  rating: number | null;
+  rating_comment: string | null;
+};
+
+export type MeetingAnnouncementKind = "customer" | "team" | "general";
+export type MeetingAnnouncementRow = {
+  id: string;
+  organization_id: string;
+  meeting_id: string;
+  author_user_id: string;
+  kind: MeetingAnnouncementKind;
+  text: string;
+  converted_issue_id: string | null;
+  created_at: string;
+};
+
+export type MeetingIssueOutcome = "resolved" | "carried_over" | "dropped";
+export type MeetingIssueDiscussionRow = {
+  id: string;
+  organization_id: string;
+  meeting_id: string;
+  issue_id: string;
+  outcome: MeetingIssueOutcome;
+  discussed_at: string;
+};
+
 export type DemoDatabase = {
   organizations: OrganizationRow[];
   profiles: ProfileRow[];
@@ -469,4 +543,9 @@ export type DemoDatabase = {
   tasks: TaskRow[];
   task_dependencies: TaskDependencyRow[];
   notifications: NotificationRow[];
+  meeting_series: MeetingSeriesRow[];
+  meetings: MeetingRow[];
+  meeting_attendees: MeetingAttendeeRow[];
+  meeting_announcements: MeetingAnnouncementRow[];
+  meeting_issue_discussions: MeetingIssueDiscussionRow[];
 };

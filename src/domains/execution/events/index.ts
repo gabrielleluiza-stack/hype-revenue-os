@@ -10,6 +10,10 @@ export const EXECUTION_EVENTS = {
   issueDropped: "execution.issue.dropped",
   /** [Hipótese] rank, horizonte, equipe e reabertura; a spec lista só criação e fechamento. */
   issueUpdated: "execution.issue.updated",
+  meetingStarted: "execution.meeting.started",
+  meetingCompleted: "execution.meeting.completed",
+  /** [Hipótese] série salva, reunião agendada ou cancelada, bloco, presença, avisos, notas e issue adiada. */
+  meetingUpdated: "execution.meeting.updated",
   taskAssigned: "execution.task.assigned",
   taskCompleted: "execution.task.completed",
   /** [Hipótese] demais transições, cancelamento, reabertura e dependências. */

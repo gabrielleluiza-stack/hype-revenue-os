@@ -6,9 +6,11 @@ import { run } from "@/core/commands";
 import { activateCycle, closeCycle } from "./commands/cycles";
 import { addMilestone, closePriority, createPriority, reopenPriority, toggleMilestone, updatePriorityStatus } from "./commands/priorities";
 import { createIssue, dropIssue, moveIssue, reopenIssue, resolveIssue, setIssueRank } from "./commands/issues";
+import { addAnnouncement, cancelMeeting, carryOverIssue, convertAnnouncement, endMeeting, rateMeeting, saveSeries, setAttendance, setMeetingBlock, startMeeting } from "./commands/meetings";
 import { addDependency, cancelTask, changeTaskStatus, createTask, removeDependency, reopenTask } from "./commands/tasks";
 import { getExecutionStore } from "./infra";
 import { issueDetail, issueFormOptions, issuesBoard, myTasks, oldWeeklyIssues, taskDetail, taskFormOptions } from "./queries/work";
+import { meetingDetail, meetingsHome, seriesForm } from "./queries/meetings";
 import { cycleOverview, planningOverview, priorityDetail, priorityFormOptions } from "./queries/priorities";
 import type { ExecutionTables } from "./types";
 
@@ -28,6 +30,9 @@ export const executionQueries = {
   myTasks: (ctx: AuthzContext, opts?: Parameters<typeof myTasks>[2]) => myTasks(getExecutionStore().read(), ctx, opts),
   task: (ctx: AuthzContext, id: string) => taskDetail(getExecutionStore().read(), ctx, id),
   taskFormOptions: (ctx: AuthzContext, opts?: { issueId?: string; priorityId?: string }) => taskFormOptions(getExecutionStore().read(), ctx, opts),
+  meetingsHome: (ctx: AuthzContext, opts?: { teamId?: string }) => meetingsHome(getExecutionStore().read(), ctx, opts),
+  seriesForm: (ctx: AuthzContext, opts?: { seriesId?: string; teamId?: string }) => seriesForm(getExecutionStore().read(), ctx, opts),
+  meeting: (ctx: AuthzContext, id: string) => meetingDetail(getExecutionStore().read(), ctx, id),
 };
 
 const bind =
@@ -57,4 +62,14 @@ export const executionCommands = {
   reopenTask: bind(reopenTask),
   addDependency: bind(addDependency),
   removeDependency: bind(removeDependency),
+  saveSeries: bind(saveSeries),
+  startMeeting: bind(startMeeting),
+  setMeetingBlock: bind(setMeetingBlock),
+  setAttendance: bind(setAttendance),
+  addAnnouncement: bind(addAnnouncement),
+  convertAnnouncement: bind(convertAnnouncement),
+  carryOverIssue: bind(carryOverIssue),
+  rateMeeting: bind(rateMeeting),
+  endMeeting: bind(endMeeting),
+  cancelMeeting: bind(cancelMeeting),
 };

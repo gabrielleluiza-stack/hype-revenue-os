@@ -9,6 +9,7 @@ export default async function ExecucaoLayout({ children, params }: LayoutProps<"
     { href: "", label: "Prioridades do ciclo" },
     { href: "painel", label: "Painel semanal" },
     { href: "issues", label: "Issues" },
+    { href: "reunioes", label: "Reuniões" },
     { href: "planejamento", label: "Planejamento trimestral" },
   ];
   return (
