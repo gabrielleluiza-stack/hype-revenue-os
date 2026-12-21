@@ -362,6 +362,84 @@ export type ScorecardItemRow = Subject & {
   updated_at: string;
 };
 
+/* ---------- Issues, tarefas e notificações (dicionário E2, 3.4 e 3.5; ADR-007) ---------- */
+
+export type IssueHorizon = "weekly" | "quarterly";
+export type IssueStatus = "open" | "resolved" | "dropped";
+export type IssueSource = "manual" | "meeting" | "metric" | "priority" | "task";
+
+export type IssueRow = {
+  id: string;
+  organization_id: string;
+  team_id: string;
+  horizon: IssueHorizon;
+  title: string;
+  description: string | null;
+  raised_by: string;
+  owner_user_id: string | null;
+  source: IssueSource;
+  /** Vínculos opcionais; no máximo um (num_nonnulls <= 1). */
+  priority_id: string | null;
+  metric_id: string | null;
+  goal_id: string | null;
+  /** 1 a 3 = top 3 da próxima discussão; único por (team_id, rank) entre as abertas. */
+  rank: number | null;
+  status: IssueStatus;
+  resolution: string | null;
+  resolved_at: string | null;
+  resolved_by: string | null;
+  resolved_in_meeting_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type TaskStatus = "open" | "in_progress" | "blocked" | "done" | "canceled";
+export type TaskPriority = "low" | "normal" | "high" | "urgent";
+export type TaskOrigin = "manual" | "meeting" | "priority" | "issue" | "development_plan" | "crm" | "automation" | "agent";
+
+export type TaskRow = {
+  id: string;
+  organization_id: string;
+  title: string;
+  description: string | null;
+  assignee_user_id: string;
+  created_by: string;
+  team_id: string | null;
+  due_on: string;
+  priority: TaskPriority;
+  status: TaskStatus;
+  completion_criteria: string | null;
+  origin_type: TaskOrigin;
+  origin_ref: string | null;
+  /** Vínculos tipados da E2; no máximo um (num_nonnulls <= 1). */
+  meeting_id: string | null;
+  priority_id: string | null;
+  issue_id: string | null;
+  goal_id: string | null;
+  completed_at: string | null;
+  completed_by: string | null;
+  canceled_reason: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type TaskDependencyRow = { organization_id: string; task_id: string; depends_on_task_id: string };
+
+export type NotificationRow = {
+  id: string;
+  organization_id: string;
+  recipient_user_id: string;
+  type: string;
+  title: string;
+  body: string | null;
+  link_path: string | null;
+  entity_type: string | null;
+  entity_id: string | null;
+  read_at: string | null;
+  email_sent_at: string | null;
+  created_at: string;
+};
+
 export type DemoDatabase = {
   organizations: OrganizationRow[];
   profiles: ProfileRow[];
@@ -387,4 +465,8 @@ export type DemoDatabase = {
   metric_values: MetricValueRow[];
   scorecards: ScorecardRow[];
   scorecard_items: ScorecardItemRow[];
+  issues: IssueRow[];
+  tasks: TaskRow[];
+  task_dependencies: TaskDependencyRow[];
+  notifications: NotificationRow[];
 };

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarClock, Copy } from "lucide-react";
+import { ArrowLeft, CalendarClock, CircleAlert, Copy, ListChecks } from "lucide-react";
 
 import { PriorityStatusBadge } from "@/components/execution/priority-status";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { requireOrgContext } from "@/core/tenant/context";
 import { PRIORITY_LEVEL_LABEL, executionQueries } from "@/domains/execution";
 
@@ -131,6 +132,28 @@ export default async function PrioridadePage({ params, searchParams }: PageProps
         {/* No celular, as ações vêm antes do histórico: atualizar é o uso mais comum. */}
         <aside className="order-first flex flex-col gap-4 lg:order-none">
           {p.can.update && <StatusUpdateForm action={updatePriorityStatusAction.bind(null, org)} priorityId={p.id} current={p.status} />}
+          {p.can.update && (
+            <section aria-labelledby="desdobrar" className="flex flex-col gap-3 rounded-2xl border p-5">
+              <h3 id="desdobrar" className="text-lg font-bold">
+                Desdobrar
+              </h3>
+              <p className="text-sm text-muted-foreground">Um problema para a equipe discutir vira issue; um passo concreto vira tarefa (RN-EXE-024).</p>
+              <div className="flex flex-wrap gap-2">
+                <Button asChild variant="outline">
+                  <Link href={`/app/${org}/execucao/issues/nova?prioridade=${p.id}`}>
+                    <CircleAlert aria-hidden />
+                    Registrar issue
+                  </Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href={`/app/${org}/tarefas/nova?prioridade=${p.id}`}>
+                    <ListChecks aria-hidden />
+                    Nova tarefa
+                  </Link>
+                </Button>
+              </div>
+            </section>
+          )}
           {p.can.close && <ClosePriorityForm action={closePriorityAction.bind(null, org)} priorityId={p.id} />}
           {p.can.reopen && <ReopenPriorityForm action={reopenPriorityAction.bind(null, org)} priorityId={p.id} />}
           {!p.can.update && !p.can.close && !p.can.reopen && (

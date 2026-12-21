@@ -32,6 +32,7 @@ test("botões das páginas públicas têm comportamento", async ({ page }) => {
 test("botões da área privada têm comportamento", async ({ page }) => {
   test.setTimeout(120_000);
   await enterAs(page, "Rafael");
-  for (const slug of [...MODULE_PATHS, ...SETTINGS_PATHS])
+  // Minhas tarefas tem “Concluir”, que grava: os botões dela são conferidos nos testes de escrita (writes.spec.ts).
+  for (const slug of [...MODULE_PATHS.filter((s) => s !== "tarefas"), ...SETTINGS_PATHS])
     await checkButtons(page, slug ? `/app/nuvem-agil/${slug}` : "/app/nuvem-agil");
 });
